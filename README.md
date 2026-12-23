@@ -1,7 +1,7 @@
 # Le Pifomètre
 
 Jeu d'ambiance en famille sur un seul téléphone, dans l'esprit de « Longueur d'Ondes » : deux extrêmes, une cible cachée, un indice, une roue à régler au pif.
-Adresse prévue : https://kikitmt-bit.github.io/pifometre/ ; deuxième écran (télé, tablette, téléphone) : `/tv`.
+Adresse : https://kikitmt-bit.github.io/pifometre/ ; deuxième écran (télé, tablette, téléphone) : `/tv`.
 
 ## Fichiers
 - `js/moteur.js` : les règles, sans écran. Positions en dixièmes, de 0 à 100. `visible()` retire la cible de ce qui part vers le deuxième écran.
