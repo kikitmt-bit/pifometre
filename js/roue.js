@@ -186,7 +186,7 @@ export function creerRoue(svg, toile, { surNez = () => {} } = {}) {
     regarde(o) { if (mode !== "montre") return; ouvreC = o ? 1 : 0; balaie = o ? ang(cible) : null; tous(o ? "suspense" : "neutre"); affiche(o ? `Cible ${(cible / 10).toFixed(1).replace(".", ",")}` : "CHUT !", true); if (calme) { ouvre = ouvreC; cache2(o ? 0 : 90); } },
     joue(n, douce) { if (mode !== "joue") { remet(); mode = "joue"; v = 0; } pose = ang(n); if (!douce) { a = vu = bout = pose; cran = n; } affiche("À VOUS !", true); },
     suis(n) { if (mode === "joue" && !tient && performance.now() - lache > 500 && n !== pos(a)) { pose = ang(n); v = 0; } },
-    fixe(n) { remet(); mode = "fixe"; tient = false; v = 0; a = ang(n); cran = n; affiche("LES PARIS !", true); },
+    fixe(n) { remet(); mode = "fixe"; tient = false; v = 0; a = ang(n); cran = n; affiche("POINT BONUS", true); },
     revele(n, c, pts, ecart, vite) { return new Promise((ok) => { remet(); tient = false; v = 0; pose = null; a = ang(n); cran = n; cible = c; dessineCible(); fini = { pts, ecart, ok }; sens = a > 0 ? 1 : -1; if (vite || calme) { bout = vu = a; return termine(!vite); } mode = "cherche"; t0 = performance.now(); tous("suspense"); affiche("SUSPENSE…", true); if (son) S.renifle(); }); },
   };
 }

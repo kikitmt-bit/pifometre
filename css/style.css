@@ -94,6 +94,6 @@ dialog :focus-visible{outline-color:var(--encre)}
   #app.scene .grand{font-size:clamp(50px,6vw,120px)}
 }
 @media (max-height:640px) and (orientation:portrait){.btn{min-height:50px}.theme span{min-height:46px}#app{gap:8px}#app.fini #haut .petit{display:none}}
-@media (max-height:600px) and (orientation:portrait){#app.fini #haut,#app.fini #cible-nez{display:none}#app[data-phase=cible] #aide,#app[data-phase=pari] #haut .petit,#app[data-phase=accueil] .petit{display:none}.btn{min-height:46px}h2{font-size:22px}}
-@media (max-height:480px) and (orientation:landscape){h2{font-size:22px}.btn{min-height:46px}.pari{min-height:54px}#app[data-phase=accueil] .petit{display:none}#app.scene h1{font-size:33px}#app.fini #haut .petit{display:none}#app.scene{gap:7px 16px}.lien{min-height:36px;padding:2px}}
+@media (max-height:600px) and (orientation:portrait){#app.fini #haut,#app.fini #cible-nez{display:none}#app[data-phase=cible] #aide,#app[data-phase=pari] #haut .petit,#app[data-phase=accueil] .petit{display:none}.btn{min-height:46px}.pari{min-height:58px;font-size:16px}#bas .indice{font-size:18px}h2{font-size:22px}}
+@media (max-height:480px) and (orientation:landscape){h2{font-size:22px}.btn{min-height:46px}.pari{min-height:54px}#app[data-phase=pari] #haut .petit{display:none}#app[data-phase=accueil] .petit{display:none}#app.scene h1{font-size:33px}#app.fini #haut .petit{display:none}#app.scene{gap:7px 16px}.lien{min-height:36px;padding:2px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
