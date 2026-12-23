@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Pifomètre</title>
+<meta name="claude:search" content="Le Pifomètre, jeu d'ambiance en français pour la famille, dans l'esprit de Longueur d'Ondes (Wavelength). Un médium voit une cible cachée entre deux extrêmes et donne un indice ; son équipe tourne une roue crantée à visage dont le nez sert d'aiguille. Plateau télé rouge des années 80 avec des ustensiles à visage humain. Un seul téléphone suffit.">
+<meta name="description" content="Deux extrêmes, une cible cachée, un indice : tournez la roue au pif. Le jeu qui fait débattre toute la famille, sur un seul téléphone. Rien à installer.">
+<meta property="og:title" content="Le Pifomètre">
+<meta property="og:description" content="Un indice, une roue, et toute la famille qui n'est pas d'accord. Un seul téléphone suffit.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kikitmt-bit.github.io/pifometre/">
+<meta property="og:image" content="https://kikitmt-bit.github.io/pifometre/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F7480">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <header id="barre"></header>
+  <section id="haut" aria-live="polite"></section>
+  <div id="cadre"><div id="tv"><svg id="roue" tabindex="0" role="slider" aria-label="Roue du Pifomètre" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"></svg><canvas id="fete"></canvas></div></div>
+  <section id="bas"></section>
+</main>
+<dialog id="regles"><h2>Comment on joue</h2>
+  <ol>
+    <li><b>Le médium</b> prend le téléphone et choisit un thème : deux extrêmes, comme « Pas grave » et « Très grave ».</li>
+    <li>Il regarde en secret où est <b>la cible</b>, entre les deux.</li>
+    <li>Il dit <b>un indice</b> qui, pour lui, tombe pile à cet endroit. « Mettre des glaçons dans le vin », par exemple. Ensuite, il se tait et ne fait plus de tête.</li>
+    <li>Son équipe discute et <b>tourne la roue</b> là où elle pense que se cache la cible.</li>
+    <li>L'autre équipe parie : la cible est <b>plus à gauche ou plus à droite</b> que le nez ?</li>
+  </ol>
+  <h3>Les points</h3>
+  <table><tr><td>Écart de 0,1 ou moins</td><td>5</td></tr><tr><td>Jusqu'à 0,3 : plein centre</td><td>4</td></tr><tr><td>Jusqu'à 0,8</td><td>3</td></tr><tr><td>Jusqu'à 1,3</td><td>2</td></tr><tr><td>Pari réussi, si l'équipe d'en face n'est pas en plein centre</td><td>1</td></tr></table>
+  <p>Une équipe en plein centre mais toujours derrière rejoue tout de suite.</p>
+  <h3>Un bon indice</h3>
+  <p>Une seule idée, courte, qui existe vraiment. Pas de chiffre, pas les mots du thème. Les noms de gens que tout le monde connaît marchent très bien, surtout ceux de la famille.</p>
+  <h3>Tous ensemble</h3>
+  <p>Une seule équipe, sept thèmes, pas de pari. Chaque plein centre offre un thème de plus. C'est gagné à 16 points.</p>
+  <button class="btn" data-fait="ferme">Compris</button>
+</dialog>
+<dialog id="lien"></dialog>
+<dialog id="menu"></dialog>
+<p id="mot" role="status" hidden></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
