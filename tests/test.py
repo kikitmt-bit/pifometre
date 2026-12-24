@@ -118,7 +118,7 @@ with sync_playwright() as p:
         for w, h in [(320, 568), (360, 640), (412, 915), (768, 1024), (844, 390), (1024, 768), (1920, 1080)]:
             c = b.new_context(viewport={"width": w, "height": h}); g = page(c)
             for ph in ["accueil", "passe", "theme", "cible", "vise", "pari", "revele"]:
-                g.evaluate(FAUX, ph); g.reload(); g.wait_for_function("window.__pif"); g.wait_for_timeout(130)
+                g.evaluate(FAUX, ph); g.reload(); g.wait_for_function("window.__pif"); g.add_style_tag(content="#haut>*,#bas>*{animation:none!important}"); g.wait_for_timeout(130)
                 if ph == "cible": g.focus("#voir"); g.keyboard.press("Enter"); g.wait_for_timeout(60)
                 d = g.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight, document.querySelector('#tv').getBoundingClientRect().width, Math.max(...[...document.querySelectorAll('#bas *')].map((e) => e.getBoundingClientRect().bottom)), [...document.querySelectorAll('.btn,.theme span,.eq:not(.bond),.grand,h1,h2')].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => e.className + e.textContent.slice(0, 20)).join()]")
                 if d[0] > w or d[4] or (ph in ("vise", "pari", "revele", "cible") and (d[1] > h or d[3] > h or d[2] < min(w, h) * 0.5)): errors.append(f"{w}x{h} {ph}: {d}")

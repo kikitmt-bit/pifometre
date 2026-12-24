@@ -24,29 +24,14 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<img id="rayons" src="css/rayons.webp" alt="">
 <main id="app">
   <header id="barre"></header>
   <section id="haut" aria-live="polite"></section>
   <div id="cadre"><div id="tv"><svg id="roue" tabindex="0" role="slider" aria-label="Roue du Pifomètre" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"></svg><canvas id="fete"></canvas></div></div>
   <section id="bas"></section>
 </main>
-<dialog id="regles"><h2>Comment on joue</h2>
-  <ol>
-    <li><b>Le médium</b> prend le téléphone et choisit un thème : deux extrêmes, comme « Pas grave » et « Très grave ».</li>
-    <li>Il regarde en secret où est <b>la cible</b>, entre les deux.</li>
-    <li>Il dit <b>un indice</b> qui, pour lui, tombe pile à cet endroit. « Mettre des glaçons dans le vin », par exemple. Ensuite, il se tait et ne fait plus de tête.</li>
-    <li>Son équipe discute et <b>tourne la roue</b> là où elle pense que se cache la cible.</li>
-    <li><b>Point bonus</b> pour l'autre équipe si elle devine de quel côté du nez se cache la cible, à gauche ou à droite. Elle n'a rien à perdre.</li>
-  </ol>
-  <h3>Les points</h3>
-  <table><tr><td>Écart de 0,1 ou moins</td><td>5</td></tr><tr><td>Jusqu'à 0,3 : plein centre</td><td>4</td></tr><tr><td>Jusqu'à 0,8</td><td>3</td></tr><tr><td>Jusqu'à 1,3</td><td>2</td></tr><tr><td>Bonus de l'autre équipe, sauf plein centre</td><td>1</td></tr></table>
-  <p>Une équipe en plein centre mais toujours derrière rejoue tout de suite.</p>
-  <h3>Un bon indice</h3>
-  <p>Une seule idée, courte, qui existe vraiment. Pas de chiffre, pas les mots du thème. Les noms de gens que tout le monde connaît marchent très bien, surtout ceux de la famille.</p>
-  <h3>Tous ensemble</h3>
-  <p>Une seule équipe, sept thèmes, pas de point bonus. Chaque plein centre offre un thème de plus. C'est gagné à 16 points.</p>
-  <button class="btn" data-fait="ferme">Compris</button>
-</dialog>
+<dialog id="regles"></dialog>
 <dialog id="lien"></dialog>
 <dialog id="menu"></dialog>
 <p id="mot" role="status" hidden></p>

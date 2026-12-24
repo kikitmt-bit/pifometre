@@ -33,6 +33,9 @@ function gesteEcran(a) { // reçu du deuxième écran : on ignore ce qui arrive 
 }
 
 // --- morceaux d'écran
+const IC = { aide: "M9 9a3 3 0 1 1 4.5 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18v.2", son: "M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11", muet: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5", tele: "M4 5h16v11H4zM9 20h6M12 16v4", jeux: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", retour: "M15 5l-7 7 7 7" };
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const puceSon = () => `${ic(sonActif() ? "son" : "muet")}Son`;
 const EQ = ["rape", "tirebouchon"], TITRES = { 5: "Au poil de nez !", 4: "En plein dans le pif !", 3: "Quel flair !", 2: "Ça chauffait…", 0: "Nez bouché !" };
 const theme = (i, b = "") => { const t = lire(i); return b ? `<button class="theme" data-fait="theme" data-v="${i}"><span>${h(t.g)}</span><span>${h(t.d)}</span></button>` : `<div class="theme"><span>${h(t.g)}</span><span>${h(t.d)}</span></div>`; };
 const nomEq = (e) => EQUIPES[e].nom, bouton = (fait, txt, cls = "", v = "") => `<button class="btn ${cls}" data-fait="${fait}"${v !== "" ? ` data-v="${v}"` : ""}>${txt}</button>`;
@@ -50,7 +53,7 @@ function barre(score) {
 
 const VUES = {
   accueil: () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1><p class="petit">Un indice, une roue, et personne n'est d'accord.</p>`,
-    bas: `${bouton("mode", "Jouer en équipes", "", "equipes")}${bouton("mode", "Jouer tous ensemble", "second", "ensemble")}${bouton("lien", tel?.la ? "Deuxième écran connecté" : "Plus de confort : ajouter une télé, une tablette ou un téléphone", "second")}<p class="liens"><button class="lien" data-fait="regles">Comment on joue ?</button><button class="lien" data-fait="son">Son : ${sonActif() ? "oui" : "non"}</button></p>` }),
+    bas: `${bouton("mode", "Jouer en équipes", "", "equipes")}${bouton("mode", "Jouer tous ensemble", "second", "ensemble")}<p class="liens"><button class="lien" data-fait="regles">${ic("aide")}Règles</button><button class="lien" data-fait="lien">${ic("tele")}${tel?.la ? "Écran connecté" : "Télé, tablette"}</button><button class="lien" data-fait="son" aria-label="Son">${puceSon()}</button><a class="lien" href="https://kikitmt-bit.github.io/">${ic("jeux")}Nos jeux</a></p>` }),
   equipes: () => {
     const puce = (n) => `<span class="nom"><button data-fait="${st.mode === "equipes" ? "bascule" : ""}" data-v="${h(n)}">${h(n)}</button><button data-fait="enleve" data-v="${h(n)}" aria-label="Enlever ${h(n)}">×</button></span>`;
     const carte = (e, l, o, nom, vide) => `<div class="carte e${e}">${portrait(o)}<h3>${nom}</h3><div class="noms">${l.map(puce).join("") || `<span>${vide}</span>`}</div></div>`, tous = st.noms.flat();
@@ -59,12 +62,12 @@ const VUES = {
       ${st.mode === "equipes" && tous.length > 1 ? `${bouton("melange", "Tirer les équipes au sort", "second")}<p class="petit">Touche un prénom pour le changer d'équipe.</p>` : `<p class="petit">Avec les prénoms, le jeu dit à qui passer le téléphone.</p>`}
       <label class="coche"><input type="checkbox" id="in-enfants" ${st.enfants ? "checked" : ""}>Avec des enfants : sans les thèmes piquants</label>
       ${st.mode === "equipes" ? `<div class="choix" role="group" aria-label="Partie en">${[10, 15, 20].map((n) => `<button data-fait="but" data-v="${n}" aria-pressed="${st.but === n}">${n} points</button>`).join("")}</div>` : ""}`,
-      bas: `${bouton("lance", "C'est parti !")}<p class="liens"><button class="lien" data-fait="accueil">Retour</button></p>` };
+      bas: `${bouton("lance", "C'est parti !")}<p class="liens"><button class="lien" data-fait="accueil">${ic("retour")}Retour</button></p>` };
   },
   passe: () => { const m = medium(st), eq = st.mode === "equipes", o = eq ? EQ[st.tour] : ["ail", "oeuf"][st.manche % 2], autres = (eq ? st.noms[st.tour] : st.noms.flat()).length > 1;
     if (ECRAN) return { scene: 1, haut: attente(m ? `${h(m)} prend le téléphone` : `Un médium ${eq ? EQUIPES[st.tour].de : ""} prend le téléphone`), bas: "" };
-    return { cls: "passe", haut: `<div class="centre">${portrait(o)}</div>`, bas: `<p class="indice">${st.manche === 1 ? "Pour commencer, passe" : "Passe"} le téléphone ${m ? "à" : eq ? "à un médium" : "au médium"}</p><p class="grand centre">${m ? h(m) : eq ? nomEq(st.tour).replace("Les ", "") : "suivant"}</p><p class="petit">Les autres, on ne regarde plus l'écran.</p>${bouton("medium", "C'est moi, le médium")}${autres ? `<p class="liens"><button class="lien" data-fait="saute">Quelqu'un d'autre</button></p>` : ""}` }; },
-  theme: () => (ECRAN ? { scene: 1, haut: attente("Le médium choisit son thème"), bas: "" } : { cls: "pousse", haut: `<h2 class="centre">Lequel t'inspire ?</h2><p class="petit">Garde-le pour toi, les autres le verront après.</p>`, bas: `${st.choix.map((i) => theme(i, 1)).join("")}${st.change ? bouton("autres", "Deux autres thèmes", "second") : ""}` }),
+    return { cls: "passe", haut: `<div class="scenette ${eq ? "e" + st.tour : "e2"}">${portrait(o)}</div>`, bas: `<p class="indice">${st.manche === 1 ? "Pour commencer, passe" : "Passe"} le téléphone ${m ? "à" : eq ? "à un médium" : "au médium"}</p><p class="grand centre">${m ? h(m) : eq ? nomEq(st.tour).replace("Les ", "") : "suivant"}</p><p class="petit">Les autres, on ne regarde plus l'écran.</p>${bouton("medium", "C'est moi, le médium")}${autres ? `<p class="liens"><button class="lien" data-fait="saute">Quelqu'un d'autre</button></p>` : ""}` }; },
+  theme: () => (ECRAN ? { scene: 1, haut: attente("Le médium choisit son thème"), bas: "" } : { cls: "passe", haut: `<div class="scenette parle ${st.mode === "equipes" ? "e" + st.tour : "e2"}"><p class="bulle">Lequel t'inspire ?</p>${portrait(st.mode === "equipes" ? EQ[st.tour] : ["ail", "oeuf"][st.manche % 2])}</div>`, bas0: `<p class="petit">Garde-le pour toi, les autres le verront après.</p>`, bas: `${st.choix.map((i) => theme(i, 1)).join("")}${st.change ? bouton("autres", "Deux autres thèmes", "second") : ""}` }),
   cible: () => (ECRAN ? { scene: 1, haut: theme(st.theme) + attente("Le médium cherche son indice"), bas: `<p class="petit">Interdit de regarder son téléphone.</p>` } : { scene: 1, haut: theme(st.theme),
     bas: `<button class="btn" id="voir">Garde le doigt ici pour voir la cible</button><form class="rang" data-envoi="indice" id="f-indice" hidden><input id="in-indice" maxlength="50" autocomplete="off" enterkeyhint="done" placeholder="Ton indice" aria-label="Ton indice, facultatif"><button class="btn">C'est dit !</button></form><p class="petit" id="aide">Trouve quelque chose qui tombe pile à cet endroit.</p>` }),
   vise: () => ({ scene: 1, haut: theme(st.theme) + (st.indice ? `<p class="indice">« ${h(st.indice)} »</p>` : `<p class="petit">${quiParle()} a donné son indice et ne dit plus rien.</p>`), bas: bouton("valide", "On le sent bien !") }),
@@ -85,12 +88,28 @@ const VUES = {
       bas: ECRAN ? "" : `${bouton("lance", coop ? "On recommence" : "La revanche !")}${bouton("accueil", "Retour à l'accueil", "second")}` }; },
 };
 const attente = (t) => `<h2 class="centre">${t}</h2>`;
-VUES.liaison = () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1>`, bas: codeEcran ? `<p class="indice">Sur le téléphone qui a le jeu, touche « ajouter une télé » et tape ce code</p><p class="code">${codeEcran}</p>` : `<p class="indice">Connexion…</p>` });
+VUES.liaison = () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1>`, bas: codeEcran ? `<p class="indice">Sur le téléphone qui a le jeu, touche « Télé, tablette » et tape ce code</p><p class="code">${codeEcran}</p>` : `<p class="indice">Connexion…</p>` });
 VUES.pret = () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1>`, bas: `<h2 class="centre">Écran connecté !</h2><p class="indice">Lancez la partie sur le téléphone.</p>` });
 
 // --- affichage
 const fr = (t) => t.replace(/ ([?!»…:])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); // jamais de « ? » seul en début de ligne
-$("regles").innerHTML = fr($("regles").innerHTML);
+// Les règles, une image à la fois
+function regles(k) {
+  const bande = (g, d) => `<div class="theme"><span>${g}</span><span>${d}</span></div>`;
+  const R = (a, r) => [100 + Math.sin((a * Math.PI) / 180) * r, 100 - Math.cos((a * Math.PI) / 180) * r].map((n) => n.toFixed(1)).join(" "), part = (a, b, c) => `<path d="M${R(a, 92)}A92 92 0 0 1 ${R(b, 92)}L${R(b, 60)}A60 60 0 0 0 ${R(a, 60)}Z" fill="${c}" stroke="#2A0F1C" stroke-width="3" stroke-linejoin="round"/>`;
+  const cadran = (o) => `<svg class="cadran" viewBox="0 0 200 118" aria-hidden="true">${part(-90, 90, o.cache ? "#4A1530" : "#FFF9EC")}${o.cible ? [[-40, -31, "#FFE08A"], [-31, -22, "#FF9E3D"], [-22, -9, "#FFF9EC"], [-9, 0, "#FF9E3D"], [0, 9, "#FFE08A"]].map(([a, b, c]) => part(a, b, c)).join("") + `<text x="78" y="33" font-size="19" font-weight="900" fill="#D8263F" text-anchor="middle">4</text>` : part(-90, -30, "#6CC8F0") + part(-30, 30, "#FFF9EC") + part(30, 90, "#FF9CC0")}
+    <circle cx="100" cy="104" r="42" fill="#E8B23C" stroke="#2A0F1C" stroke-width="4"/><circle cx="84" cy="96" r="8" fill="#fff" stroke="#2A0F1C" stroke-width="2"/><circle cx="116" cy="96" r="8" fill="#fff" stroke="#2A0F1C" stroke-width="2"/><circle cx="${84 + o.nez / 14}" cy="95" r="3.500"/><circle cx="${116 + o.nez / 14}" cy="95" r="3.500"/><g transform="rotate(${o.nez} 100 104)"><path d="M91 106L97 22Q100 16 103 22L109 106Q100 116 91 106Z" fill="#E0402F" stroke="#2A0F1C" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+  const pages = [
+    ["Deux extrêmes, une cible", bande("Pas grave", "Très grave") + cadran({ cache: 1, cible: 1, nez: 0 }), `<b>Le médium</b> prend le téléphone, choisit un thème, et regarde en secret où se cache <b>la cible</b> entre les deux extrêmes.`],
+    ["Un seul indice", bande("Pas grave", "Très grave") + `<div class="parle"><p class="bulle">Mettre des glaçons dans le vin</p>${portrait("tirebouchon")}</div>`, `Il dit <b>une chose</b> qui, pour lui, tombe pile à cet endroit. Ensuite, il se tait et ne fait plus de tête.<br><small>Une idée courte, sans chiffre et sans les mots du thème. Les noms de la famille marchent très bien !</small>`],
+    ["Tournez la roue au pif", cadran({ nez: -24 }), `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre.`],
+    ["Les points", cadran({ cache: 1, cible: 1, nez: -12 }), `<table><tr><td>Écart de 0,1 ou moins</td><td>5</td></tr><tr><td>Jusqu'à 0,3 : plein centre</td><td>4</td></tr><tr><td>Jusqu'à 0,8</td><td>3</td></tr><tr><td>Jusqu'à 1,3</td><td>2</td></tr><tr><td>Bonus de l'autre équipe</td><td>1</td></tr></table>`],
+  ];
+  k = Math.max(0, Math.min(pages.length - 1, k)); const [t, d, x] = pages[k], bout = k === pages.length - 1, D = $("regles");
+  D.innerHTML = fr(`<div class="page"><div class="demo">${d}</div><h2>${t}</h2>${x.startsWith("<table") ? x : `<p>${x}</p>`}</div>${bout ? `<details><summary>Les petits détails</summary><p>Pas de bonus quand l'équipe tombe plein centre. Une équipe en plein centre mais toujours derrière rejoue tout de suite.</p><p><b>Tous ensemble :</b> une seule équipe, sept thèmes, pas de point bonus. Chaque plein centre offre un thème de plus. C'est gagné à 16 points.</p></details>` : ""}
+  <div class="pied"><div class="points" aria-label="Page ${k + 1} sur ${pages.length}">${pages.map((_, i) => `<i class="${i === k ? "la" : ""}"></i>`).join("")}</div><div class="duo">${k ? bouton("regles", "Retour", "second", k - 1) : bouton("ferme", "Fermer", "second")}${bout ? bouton("ferme", "Compris") : bouton("regles", "Suivant", "", k + 1)}</div></div>`);
+  D.scrollTop = 0; if (!D.open) D.showModal();
+}
 let vue = "", fini = false;
 function affiche() {
   let p = st.phase; if (ECRAN) p = !relie ? "liaison" : p === "accueil" || p === "equipes" ? "pret" : p;
@@ -98,7 +117,7 @@ function affiche() {
   if (p === "vise" && ECRAN && !neuve) { roue.suis(st.nez); return; }
   if (p === "revele" && ECRAN && !neuve) return;
   const v = VUES[p](), app = $("app"); app.className = `${v.scene ? "scene" : ""}`; app.dataset.phase = p;
-  $("haut").className = v.cls || ""; $("bas").className = v.scene ? "" : v.cls === "passe" ? "" : ""; $("haut").innerHTML = fr(v.haut); $("bas").innerHTML = fr(v.bas); if (p === "revele" && fini) app.classList.add("fini");
+  $("haut").className = v.cls || ""; $("bas").className = v.scene ? "" : v.cls === "passe" ? "" : ""; $("haut").innerHTML = fr(v.haut); $("bas").innerHTML = fr((v.bas0 || "") + v.bas); if (neuve) { app.classList.remove("entre"); void app.offsetWidth; app.classList.add("entre"); } app.dataset.gain = p === "revele" && fini ? st.res.pts : ""; if (p === "revele" && fini) app.classList.add("fini");
   barre(p === "revele" && !fini ? st.res.avant : st.score);
   if (neuve) {
     scrollTo(0, 0); roue.marche(!!v.scene); veille();
@@ -106,7 +125,7 @@ function affiche() {
     else if (p === "cible") { roue.montre(st.cible); brancheVoir(); }
     else if (p === "vise") roue.joue(st.nez);
     else if (p === "pari") roue.fixe(st.nez);
-    else if (p === "revele") roue.revele(st.nez, st.cible, st.res.pts + (st.mode === "ensemble" && st.res.bonus ? 1 : 0), st.res.ecart, premiere).then(() => { if (vue !== cle) return; fini = true; const a = st.res.avant, r = VUES.revele(); $("bas").innerHTML = fr(r.bas); $("app").classList.add("fini"); barre(st.score); st.score.forEach((n, e) => { if (n !== a[e]) { document.querySelectorAll(".eq")[e]?.classList.add("bond"); setTimeout(S.point, 900 + e * 160); } }); });
+    else if (p === "revele") roue.revele(st.nez, st.cible, st.res.pts + (st.mode === "ensemble" && st.res.bonus ? 1 : 0), st.res.ecart, premiere).then(() => { if (vue !== cle) return; fini = true; const a = st.res.avant, r = VUES.revele(); $("bas").innerHTML = fr(r.bas); $("app").classList.add("fini"); $("app").dataset.gain = st.res.pts; barre(st.score); st.score.forEach((n, e) => { if (n !== a[e]) { document.querySelectorAll(".eq")[e]?.classList.add("bond"); setTimeout(S.point, 900 + e * 160); } }); });
     else if (p === "fin") S.fin();
   } else if (p === "cible") brancheVoir();
 }
@@ -137,9 +156,9 @@ async function fenetreLien(erreur = "") {
 // --- boutons
 const FAIT = {
   mode: (v) => agir({ t: "mode", v }), but: (v) => agir({ t: "option", but: +v }), bascule: (n) => agir({ t: "bascule", n }), enleve: (n) => agir({ t: "enleve", n }), theme: (v) => agir({ t: "theme", i: +v }), pari: (v) => agir({ t: "pari", v: +v }),
-  lance: () => { S.generique(); agir({ t: "lance" }); }, regles: () => { $("menu").close(); $("regles").showModal(); }, lien: () => { $("menu").close(); fenetreLien(); }, ferme: (_, b) => b.closest("dialog").close(),
-  son: (_, b) => { regleSon(!sonActif()); b.textContent = `Son : ${sonActif() ? "oui" : "non"}`; }, coupe: () => { tel.coupe(); $("lien").close(); },
-  menu: () => { $("menu").innerHTML = `<h2>Pause</h2>${bouton("ferme", "Continuer")}${bouton("regles", "Comment on joue ?", "second")}${bouton("lien", tel.la ? "Deuxième écran connecté" : "Connecter un deuxième écran", "second")}${bouton("son", `Son : ${sonActif() ? "oui" : "non"}`, "second")}${["passe", "revele"].includes(st.phase) ? "" : bouton("refaire", "Refaire ce tour avec une autre cible", "second")}${bouton("accueil", "Quitter la partie", "second")}`; $("menu").showModal(); },
+  lance: () => { S.generique(); agir({ t: "lance" }); }, regles: (v) => { $("menu").close(); regles(+v || 0); }, lien: () => { $("menu").close(); fenetreLien(); }, ferme: (_, b) => b.closest("dialog").close(),
+  son: (_, b) => { regleSon(!sonActif()); if (b.classList.contains("lien")) b.innerHTML = puceSon(); else b.textContent = sonActif() ? "Couper le son" : "Remettre le son"; }, coupe: () => { tel.coupe(); $("lien").close(); },
+  menu: () => { $("menu").innerHTML = `<h2>Pause</h2>${bouton("ferme", "Continuer")}${bouton("regles", "Comment on joue ?", "second")}${bouton("lien", tel.la ? "Deuxième écran connecté" : "Connecter un deuxième écran", "second")}${bouton("son", sonActif() ? "Couper le son" : "Remettre le son", "second")}${["passe", "revele"].includes(st.phase) ? "" : bouton("refaire", "Refaire ce tour avec une autre cible", "second")}${bouton("accueil", "Quitter la partie", "second")}`; $("menu").showModal(); },
 };
 for (const t of ["melange", "medium", "saute", "autres", "valide", "corrige", "suite"]) FAIT[t] = () => agir({ t });
 for (const t of ["refaire", "accueil"]) FAIT[t] = () => { $("menu").close(); agir({ t }); };
