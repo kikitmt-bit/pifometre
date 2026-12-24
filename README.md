@@ -8,9 +8,14 @@ Adresse : https://kikitmt-bit.github.io/pifometre/ ; deuxième écran (télé, t
 ## Fichiers
 - `js/moteur.js` : les règles, sans écran. Positions en dixièmes, de 0 à 100. `visible()` retire la cible de ce qui part vers le deuxième écran.
 - `js/themes.js` : les paires. Règle d'or en tête du fichier. `*` = piquant, retiré par « Avec des enfants ».
-- `js/roue.js` : la roue, le plateau et toute l'animation. `js/objets.js` : les ustensiles à visage. `js/son.js` : les bruits.
+- `js/roue.js` : la roue, le plateau et toute l'animation. `js/persos.js` : les visages (paupières, regards). `js/folie.js` : la seconde et demie de fête d'un plein centre. `js/son.js` : les bruits.
+- `js/journal.js` : les dépêches du flash info. Pour en ajouter une, copier une ligne.
+- `img/` : les photos des sculptures ; `js/plan.js` dit où elles se posent. Les sculptures sont dans `tools/atelier/scenes.js`, photographiées par `tools/atelier/photos.py` (mode d'emploi en tête du fichier). Après avoir refait une image, changer le numéro `pifometre-images-1` dans `sw.js`.
 - `js/main.js` : les écrans. `js/lien.js` : le deuxième écran. `js/net.js`, `js/localnet.js`, `js/qr.js`, `js/firebase-config.js` : repris de Pile Pareil.
 - `tests/test.py` : `python tests/test.py` (trois navigateurs à la fois, `ENSEMBLE=2` devant si le PC est occupé). `tools/images.py` : icônes et image de partage.
+
+## Ambiance
+Téléchat version japonaise : une émission très sérieuse où des objets de cuisine à visage humain regardent en silence. Tout le monde vouvoie, personne ne s'étonne, les paupières sont lentes. Un plein centre déclenche une fête d'une seconde et demie dont personne ne reparle. Pendant que l'équipe cherche, aucune phrase à l'écran ne doit ressembler à un indice. Deux équipes sont tirées au sort parmi huit à chaque partie (`EQUIPES` dans `js/moteur.js`), le vainqueur reçoit un lot (`LOTS`).
 
 ## Points
 Écart 0,1 : 5 ; 0,3 : 4 ; 0,8 : 3 ; 1,3 : 2. Pari de l'autre équipe : 1, sauf plein centre (4 ou 5). L'équipe qui commence en second part avec 1 point. Plein centre et toujours derrière : on rejoue. Égalité à la fin : un tour de plus chacun. Tous ensemble : 7 thèmes, plein centre à 3 points (4 au poil) plus un thème, gagné à 16.
