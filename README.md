@@ -1,6 +1,8 @@
-# Le Pifomètre
+# Chouïa
 
-Jeu d'ambiance en famille sur un seul téléphone, dans l'esprit de « Longueur d'Ondes » : deux extrêmes, une cible cachée, un indice, une roue à régler au pif.
+(Le jeu s'appelait Le Pifomètre jusqu'au 24/12/2026 : le dépôt, l'adresse et l'identifiant interne `pifometre` n'ont pas changé.)
+
+Jeu d'ambiance en famille sur un seul téléphone, dans l'esprit de « Longueur d'Ondes » : deux extrêmes, une cible cachée, un indice, une roue à régler au chouïa près.
 Adresse : https://kikitmt-bit.github.io/pifometre/ ; deuxième écran (télé, tablette, téléphone) : `/tv`.
 
 ## Fichiers

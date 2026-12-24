@@ -174,12 +174,12 @@ export function creerRoue(svg, toile, { surNez = () => {} } = {}) {
   }
   function cache2(w) { if (w <= 0.1) return cache(0, 0); vuCache = ""; const d = arc(-90, -90 + w, ri, ro) + arc(90 - w, 90, ri, ro); $("cache").setAttribute("d", d); $("traits").innerHTML = ""; if (w > 89.9) cache(-90, 90); } // deux volets
 
-  remet(); affiche("LE PIFOMÈTRE", false);
+  remet(); affiche("CHOUÏA", false);
   return {
     get nez() { return pos(a); }, get mode() { return mode; }, get occupe() { return tient || performance.now() - lache < 500; },
     marche(on) { if (on && !vivant) { vivant = true; hier = performance.now(); requestAnimationFrame(image); } vivant = on; },
     muet(m) { son = !m; },
-    repos() { mode = "tourne"; remet(); affiche("LE PIFOMÈTRE", false); },
+    repos() { mode = "tourne"; remet(); affiche("CHOUÏA", false); },
     elan(x) { if (!calme) v = x; },
     // le médium regarde la cible : deux volets s'ouvrent tant que le doigt appuie
     montre(c) { remet(); mode = "montre"; tient = false; v = 0; cible = c; dessineCible(); cache(-90, 90); a = 0; lonC = 0.62; affiche("CHUT !", true); },

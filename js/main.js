@@ -36,7 +36,7 @@ function gesteEcran(a) { // reçu du deuxième écran : on ignore ce qui arrive 
 const IC = { aide: "M9 9a3 3 0 1 1 4.5 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18v.2", son: "M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11", muet: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5", tele: "M4 5h16v11H4zM9 20h6M12 16v4", jeux: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", retour: "M15 5l-7 7 7 7" };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const puceSon = () => `${ic(sonActif() ? "son" : "muet")}Son`;
-const EQ = ["rape", "tirebouchon"], TITRES = { 5: "Au poil de nez !", 4: "En plein dans le pif !", 3: "Quel flair !", 2: "Ça chauffait…", 0: "Nez bouché !" };
+const EQ = ["rape", "tirebouchon"], TITRES = { 5: "Au poil de nez !", 4: "En plein dans le pif !", 3: "Quel flair !", 2: "À un chouïa près !", 0: "Nez bouché !" };
 const theme = (i, b = "") => { const t = lire(i); return b ? `<button class="theme" data-fait="theme" data-v="${i}"><span>${h(t.g)}</span><span>${h(t.d)}</span></button>` : `<div class="theme"><span>${h(t.g)}</span><span>${h(t.d)}</span></div>`; };
 const nomEq = (e) => EQUIPES[e].nom, bouton = (fait, txt, cls = "", v = "") => `<button class="btn ${cls}" data-fait="${fait}"${v !== "" ? ` data-v="${v}"` : ""}>${txt}</button>`;
 const quiParle = () => { const m = medium(st); return m ? h(m) : "Le médium"; };
@@ -52,7 +52,7 @@ function barre(score) {
 }
 
 const VUES = {
-  accueil: () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1><p class="petit">Un indice, une roue, et personne n'est d'accord.</p>`,
+  accueil: () => ({ scene: 1, haut: `<h1 class="logo">Chouïa</h1><p class="petit">Un chouïa à gauche ? Non, à droite !</p>`,
     bas: `${bouton("mode", "Jouer en équipes", "", "equipes")}${bouton("mode", "Jouer tous ensemble", "second", "ensemble")}<p class="liens"><button class="lien" data-fait="regles">${ic("aide")}Règles</button><button class="lien" data-fait="lien">${ic("tele")}${tel?.la ? "Écran connecté" : "Télé, tablette"}</button><button class="lien" data-fait="son" aria-label="Son">${puceSon()}</button><a class="lien" href="https://kikitmt-bit.github.io/">${ic("jeux")}Nos jeux</a></p>` }),
   equipes: () => {
     const puce = (n) => `<span class="nom"><button data-fait="${st.mode === "equipes" ? "bascule" : ""}" data-v="${h(n)}">${h(n)}</button><button data-fait="enleve" data-v="${h(n)}" aria-label="Enlever ${h(n)}">×</button></span>`;
@@ -88,8 +88,8 @@ const VUES = {
       bas: ECRAN ? "" : `${bouton("lance", coop ? "On recommence" : "La revanche !")}${bouton("accueil", "Retour à l'accueil", "second")}` }; },
 };
 const attente = (t) => `<h2 class="centre">${t}</h2>`;
-VUES.liaison = () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1>`, bas: codeEcran ? `<p class="indice">Sur le téléphone qui a le jeu, touche « Télé, tablette » et tape ce code</p><p class="code">${codeEcran}</p>` : `<p class="indice">Connexion…</p>` });
-VUES.pret = () => ({ scene: 1, haut: `<h1>Le Pifomètre</h1>`, bas: `<h2 class="centre">Écran connecté !</h2><p class="indice">Lancez la partie sur le téléphone.</p>` });
+VUES.liaison = () => ({ scene: 1, haut: `<h1 class="logo">Chouïa</h1>`, bas: codeEcran ? `<p class="indice">Sur le téléphone qui a le jeu, touche « Télé, tablette » et tape ce code</p><p class="code">${codeEcran}</p>` : `<p class="indice">Connexion…</p>` });
+VUES.pret = () => ({ scene: 1, haut: `<h1 class="logo">Chouïa</h1>`, bas: `<h2 class="centre">Écran connecté !</h2><p class="indice">Lancez la partie sur le téléphone.</p>` });
 
 // --- affichage
 const fr = (t) => t.replace(/ ([?!»…:])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); // jamais de « ? » seul en début de ligne
@@ -102,7 +102,7 @@ function regles(k) {
   const pages = [
     ["Deux extrêmes, une cible", bande("Pas grave", "Très grave") + cadran({ cache: 1, cible: 1, nez: 0 }), `<b>Le médium</b> prend le téléphone, choisit un thème, et regarde en secret où se cache <b>la cible</b> entre les deux extrêmes.`],
     ["Un seul indice", bande("Pas grave", "Très grave") + `<div class="parle"><p class="bulle">Mettre des glaçons dans le vin</p>${portrait("tirebouchon")}</div>`, `Il dit <b>une chose</b> qui, pour lui, tombe pile à cet endroit. Ensuite, il se tait et ne fait plus de tête.<br><small>Une idée courte, sans chiffre et sans les mots du thème. Les noms de la famille marchent très bien !</small>`],
-    ["Tournez la roue au pif", cadran({ nez: -24 }), `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre.`],
+    ["Un chouïa à gauche ?", cadran({ nez: -24 }), `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre.`],
     ["Les points", cadran({ cache: 1, cible: 1, nez: -12 }), `<table><tr><td>Écart de 0,1 ou moins</td><td>5</td></tr><tr><td>Jusqu'à 0,3 : plein centre</td><td>4</td></tr><tr><td>Jusqu'à 0,8</td><td>3</td></tr><tr><td>Jusqu'à 1,3</td><td>2</td></tr><tr><td>Bonus de l'autre équipe</td><td>1</td></tr></table>`],
   ];
   k = Math.max(0, Math.min(pages.length - 1, k)); const [t, d, x] = pages[k], bout = k === pages.length - 1, D = $("regles");
@@ -172,7 +172,7 @@ document.addEventListener("submit", async (e) => {
 });
 
 if (ECRAN) {
-  document.title = "Le Pifomètre, deuxième écran"; affiche();
+  document.title = "Chouïa, deuxième écran"; affiche();
   ecran({ r: (params.get("r") || "").toUpperCase(), code: (c) => { codeEcran = c; vue = ""; affiche(); }, recoit: (e) => { const etait = relie; relie = true; if (st.phase === "vise" && e.phase === "vise" && e.manche === st.manche && roue.occupe) return; st = e; if (!etait) vue = ""; affiche(); } }).then((f) => (envoie = f)).catch((e) => { console.error(e); $("bas").innerHTML = `<p class="indice">Pas de connexion Internet. Recharge la page.</p>`; });
 } else { affiche(); if (garde_()) tel.reprend().catch((e) => console.error(e)); }
 try { if (location.protocol === "https:") navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch {}
