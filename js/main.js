@@ -1,5 +1,5 @@
 import { creerRoue } from "./roue.js";
-import { buste, grosPlan, image, poupee, presentateur, vivre } from "./persos.js";
+import { buste, grosPlan, image, poupee, vivre } from "./persos.js";
 import { EQUIPES, LOTS, VERSION, bilan, deux, equipe, joue, lire, manque, medium, moyenne, neuf, virgule } from "./moteur.js";
 import { THEMES } from "./themes.js";
 import { S, regleSon, sonActif } from "./son.js";
@@ -17,6 +17,7 @@ let st = lit("pif.partie"); if (!st || st.v !== VERSION || ECRAN) st = neuf();
 if (st.phase === "equipes" || st.phase === "fin") st.phase = "accueil";
 if (!ECRAN && (!st.duo || st.phase === "accueil")) { const p = st.phase; st.phase = "accueil"; joue(st, { t: "convoque" }); st.phase = p; }
 const vus = new Set((lit("pif.vus") || []).map((t) => THEMES.indexOf(t)).filter((i) => i >= 0));
+if (st.phase === "flash") joue(st, { t: "suite" }, { vus }); // une partie gardée au milieu de l'ancien flash info
 let envoie = null, tel = null, codeEcran = "", relie = !ECRAN, garde = 0;
 const sauve = () => { clearTimeout(garde); garde = 0; if (!ECRAN) { note("pif.partie", st); note("pif.vus", [...vus].map((i) => THEMES[i])); } };
 
@@ -37,7 +38,7 @@ function gesteEcran(a) { // reçu du deuxième écran : on ignore ce qui arrive 
 const IC = { aide: "M9 9a3 3 0 1 1 4.5 2.600c-1 .6-1.500 1.200-1.500 2.400M12 18v.2", son: "M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11", muet: "M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5", tele: "M4 5h16v11H4zM9 20h6M12 16v4", jeux: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z", retour: "M15 5l-7 7 7 7" };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const puceSon = () => `${ic(sonActif() ? "son" : "muet")}Son`;
-const TITRES = { 5: "Au poil de nez.", 4: "En plein dans le pif.", 3: "Un certain flair.", 2: "À un chouïa près.", 0: "Nez bouché." };
+const TITRES = { 4: "En plein dans le pif.", 3: "Un certain flair.", 2: "À un chouïa près.", 0: "Nez bouché." };
 const theme = (i, b = "") => { const t = lire(i); return b ? `<button class="theme" data-fait="theme" data-v="${i}"><span>${h(t.g)}</span><span>${h(t.d)}</span></button>` : `<div class="theme"><span>${h(t.g)}</span><span>${h(t.d)}</span></div>`; };
 const nomEq = (e) => equipe(st, e).nom, court = (e) => nomEq(e).replace("Les ", ""), id = (e) => equipe(st, e).id, bouton = (fait, txt, cls = "", v = "") => `<button class="btn ${cls}" data-fait="${fait}"${v !== "" ? ` data-v="${v}"` : ""}>${txt}</button>`;
 const quiParle = () => { const m = medium(st); return m ? h(m) : "Le médium"; }, declare = () => (st.indice ? `<p class="indice"><small>${quiParle()} a déclaré :</small>« ${h(st.indice)} »</p>` : `<p class="indice"><small>${quiParle()} a parlé, et ne dira plus rien.</small></p>`);
@@ -46,7 +47,7 @@ const actif = () => (st.mode === "equipes" ? st.tour : st.manche % 2);
 
 function barre(score) {
   $("barre").className = st.mode === "ensemble" ? "seule" : "";
-  if (["accueil", "equipes", "fin", "flash"].includes(st.phase) || !st.score) { $("barre").innerHTML = ""; return; }
+  if (["accueil", "equipes", "fin"].includes(st.phase) || !st.score) { $("barre").innerHTML = ""; return; }
   const menu = ECRAN ? "<i></i>" : `<button id="btn-menu" data-fait="menu" aria-label="Menu"><i></i></button>`, moy = (e) => { const m = moyenne(st.hist.slice(0, st.phase === "revele" && !fini ? -1 : undefined).filter((x) => e === null || x.eq === e)); return m === null ? "" : `écart ${(m / 10).toFixed(1).replace(".", ",")}`; };
   if (st.mode === "ensemble") { const r = st.reste + (st.phase === "revele" && !fini ? 1 - (st.res.bonus ? 1 : 0) : 0); $("barre").innerHTML = `<div class="eq actif">${buste(id(0))}<strong>${score[0]} <small>point${score[0] > 1 ? "s" : ""}</small></strong><span>${r > 1 ? `encore ${r} thèmes` : r ? "dernier thème" : "c'est fini"}${moy(null) ? " · " + moy(null) : ""}</span></div>${menu}`; return; }
   const b = [0, 1].map((e) => `<div class="eq e${e} ${st.tour === e ? "actif" : ""}" aria-label="${nomEq(e)} : ${s(score[e])}">${e ? "" : buste(id(0))}<strong>${score[e]} <small>/ ${st.but}</small></strong>${e ? buste(id(1)) : ""}<span>${moy(e) || court(e)}</span></div>`);
@@ -76,13 +77,11 @@ const VUES = {
   pari: () => { const e = 1 - st.tour; return { scene: 1, haut: theme(st.theme) + declare(), bas: `<p class="grandpetit">Point bonus pour ${nomEq(e).replace("Les", "les")}</p><p class="petit" id="aide-pari">Où se cache la cible, par rapport au nez ?</p><div class="duo"><button class="btn pari g" data-fait="pari" data-v="-1" ${st.nez === 0 ? "disabled" : ""}>Plus à gauche</button><button class="btn pari d" data-fait="pari" data-v="1" ${st.nez === 100 ? "disabled" : ""}>Plus à droite</button></div><p class="liens"><button class="lien" data-fait="corrige">Retoucher la roue</button></p>` }; },
   revele: () => { const r = st.res, eq = st.tour, autre = 1 - eq;
     if (!fini) return { scene: 1, haut: theme(st.theme) + declare(), bas: `<h2 class="centre">Le résultat arrive.</h2>` };
-    const p = st.mode === "ensemble" && r.pts >= 3 && r.bonus ? r.pts + 1 : r.pts, titre = r.ecart > 65 ? "Pas dans la même cuisine." : TITRES[p];
+    const p = st.mode === "ensemble" && r.pts >= 3 && r.bonus ? r.pts + 1 : r.pts, titre = r.ecart > 65 ? "Pas dans la même cuisine." : r.ecart <= 1 ? "Au poil de nez." : TITRES[p];
     const gains = st.mode === "ensemble" ? `<span class="gain ${r.pts ? "e0" : "nul"}"><b>+${r.pts}</b></span>${r.bonus ? `<span class="gain e1">Un thème de plus</span>` : ""}`
-      : `<span class="gain ${r.pts ? "e" + eq : "nul"}">${nomEq(eq)} <b>+${r.pts}</b></span>${st.pari ? `<span class="gain ${r.pari ? "e" + autre : "nul"}">${r.pari ? `Bonus ${court(autre)} <b>+1</b>` : r.pts >= 4 ? "Plein centre, pas de bonus" : "Bonus raté"}</span>` : ""}`;
+      : `<span class="gain ${r.pts ? "e" + eq : "nul"}">${nomEq(eq)} <b>+${r.pts}</b></span>${st.pari ? `<span class="gain ${r.pari ? "e" + autre : "nul"}">${r.pts >= 4 ? "Plein centre, pas de bonus" : `${court(autre)}, « ${st.pari < 0 ? "à gauche" : "à droite"} » <b>${r.pari ? "+1" : "raté"}</b>`}</span>` : ""}`;
     const suite = r.fin ? "Écouter le verdict" : st.mode === "ensemble" ? "Thème suivant" : r.rejoue ? `${nomEq(eq)} rejouent` : `Au tour ${equipe(st, autre).de}`;
-    return { scene: 1, haut: theme(st.theme) + declare(), bas: `<h2 class="centre res">${titre}</h2><p class="petit" id="cible-nez">Cible à ${virgule(st.cible)}, nez à ${virgule(st.nez)}${r.rejoue ? ". Toujours derrière : on rejoue." : r.egalite ? ". Égalité : un tour de plus chacun." : ""}</p><div class="gains">${gains}</div>${bouton("suite", suite, "suite")}` }; },
-  // le journal s'invite entre deux tours
-  flash: () => { const f = st.flash, t = EQUIPES[f.temoin]; return { cls: "plein", haut: `<div class="studio">${presentateur()}<div class="tl heure" aria-hidden="true">19:${f.heure}<small>台所ニュース</small></div><b class="sokuho" aria-hidden="true">速報</b><div class="temoin"><i>${buste(t.id)}</i>${telop(`${t.un[0].toUpperCase() + t.un.slice(1)}, témoin`, "")}</div><div class="titre"><h2>${h(f.titre)}</h2><p>${h(f.sous)}</p></div></div>`, bas: bouton("suite", "S'incliner et continuer", "clair") }; },
+    return { scene: 1, haut: theme(st.theme) + declare(), bas: `<h2 class="centre res">${titre}</h2><p class="petit" id="cible-nez">Cible à ${virgule(st.cible)}, nez à ${virgule(st.nez)}${st.pari && r.pts < 4 ? ` : elle était plus à ${st.cible < st.nez ? "gauche" : "droite"}` : ""}${r.rejoue ? ". Toujours derrière : on rejoue." : r.egalite ? ". Égalité : un tour de plus chacun." : ""}</p><div class="gains">${gains}</div>${bouton("suite", suite, "suite")}` }; },
   fin: () => { const b = bilan(st), t = st.score[0], g = st.gagnant ?? 0, coop = st.mode === "ensemble", lot = LOTS[st.lot || 0];
     const mot = t >= 25 ? "Vous partagez le même cerveau." : t >= 20 ? "Un seul nez pour toute la famille." : t >= 16 ? "C'est gagné. Restez assis." : t >= 13 ? "Si près du but." : t >= 7 ? "Cela sent le rhume." : "Vous vous connaissez ?";
     const coup = (titre, x) => x ? `<p><small>${titre}, écart de ${virgule(x.ecart)}</small><b>${x.indice ? `« ${h(x.indice)} »` : `${h(lire(x.theme).g)} / ${h(lire(x.theme).d)}`}</b>${x.qui ? `, par ${h(x.qui)}` : ""}</p>` : "";
@@ -108,7 +107,7 @@ function regles(k) {
     ["Deux extrêmes, une cible", bande("Pas grave", "Très grave") + cadran({ cible: 1, nez: 62 }), `<b>Le médium</b> prend le téléphone, choisit un thème, et regarde en secret où se cache <b>la cible</b> entre les deux extrêmes.`],
     ["Un seul indice", bande("Pas grave", "Très grave") + `<div class="dire"><p class="bulle">Mettre des glaçons dans le vin</p>${buste("glacon")}</div>`, `Il dit <b>une chose</b> qui, pour lui, tombe pile à cet endroit. Ensuite, il se tait et ne fait plus de tête.<br><small>Une idée courte, sans chiffre et sans les mots du thème. Les noms de la famille marchent très bien.</small>`],
     ["Un chouïa à gauche ?", cadran({ nez: -24 }), coop ? `${duo ? "L'autre réfléchit" : "Les autres discutent"}, puis ${duo ? "pose" : "posent"} <b>le nez</b> là où ${duo ? "il" : "ils"} ${duo ? "pense" : "pensent"} que se cache la cible.<br>Au thème suivant, ${duo ? "on échange" : "on change de médium"}.` : `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre.`],
-    ["Les points", cadran({ cible: 1, nez: -8 }), `<table>${coop ? ligne("Écart de 0,1 ou moins", 4) + ligne("Jusqu'à 0,8", 3) + ligne("Jusqu'à 1,3", 2) + ligne("Plein centre, 0,3 ou moins", "+1 thème") : ligne("Écart de 0,1 ou moins", 5) + ligne("Jusqu'à 0,3 : plein centre", 4) + ligne("Jusqu'à 0,8", 3) + ligne("Jusqu'à 1,3", 2) + ligne("Bonus de l'autre équipe", 1)}</table>`],
+    ["Les points", cadran({ cible: 1, nez: -8 }), `<table>${coop ? ligne("Écart de 0,8 ou moins", 3) + ligne("Jusqu'à 1,3", 2) + ligne("Plein centre, 0,3 ou moins", "+1 thème") : ligne("Plein centre, 0,3 ou moins", 4) + ligne("Jusqu'à 0,8", 3) + ligne("Jusqu'à 1,3", 2) + ligne("Bonus de l'autre équipe", 1)}</table>`],
   ];
   k = Math.max(0, Math.min(pages.length - 1, k)); const [t, d, x] = pages[k], bout = k === pages.length - 1, D = $("regles");
   D.innerHTML = fr(`<div class="page"><div class="demo">${d}</div><h2>${t}</h2>${x.startsWith("<table") ? x : `<p>${x}</p>`}</div>${!bout ? "" : coop ? `<p class="fin">Sept thèmes. C'est gagné à 16 points.</p>` : `<details><summary>Les petits détails</summary><p>Pas de bonus quand l'équipe tombe plein centre. Une équipe en plein centre mais toujours derrière rejoue tout de suite. L'équipe qui commence en second part avec 1 point.</p>${st.phase === "accueil" ? `<p><b>À 2 ou 3 :</b> on joue tous ensemble, chacun donne un indice à son tour. Sept thèmes, pas de point bonus, et chaque plein centre offre un thème de plus. C'est gagné à 16 points.</p>` : ""}</details>`}
@@ -123,7 +122,7 @@ function affiche() {
   if (p === "revele" && ECRAN && !neuve) return;
   const v = VUES[p](), app = $("app"); app.className = v.scene ? "scene" : v.cls || "page"; app.dataset.phase = p; app.dataset.mode = st.mode;
   $("haut").innerHTML = fr(v.haut); $("bas").innerHTML = fr((v.bas0 || "") + v.bas); if (neuve) { app.classList.remove("entre"); void app.offsetWidth; app.classList.add("entre"); } app.dataset.gain = p === "revele" && fini ? st.res.pts : ""; if (p === "revele" && fini) app.classList.add("fini");
-  const la = vivre($("haut")); roue.equipes(id(0), id(1));
+  vivre($("haut")); roue.equipes(id(0), id(1));
   barre(p === "revele" && !fini ? st.res.avant : st.score);
   if (neuve) {
     scrollTo(0, 0); roue.marche(!!v.scene); veille();
@@ -132,7 +131,6 @@ function affiche() {
     else if (p === "vise") roue.joue(st.nez);
     else if (p === "pari") roue.fixe(st.nez);
     else if (p === "revele") roue.revele(st.nez, st.cible, st.res.pts + (st.mode === "ensemble" && st.res.bonus ? 1 : 0), st.res.ecart, premiere).then(() => { if (vue !== cle) return; fini = true; const a = st.res.avant, r = VUES.revele(); $("bas").innerHTML = fr(r.bas); $("app").classList.add("fini"); $("app").dataset.gain = st.res.pts; barre(st.score); st.score.forEach((n, e) => { if (n !== a[e]) { document.querySelectorAll(".eq")[e]?.classList.add("bond"); setTimeout(S.point, 700 + e * 160); } }); });
-    else if (p === "flash") { S.journal(); setTimeout(() => { if (vue !== cle || !la[0]) return; la[0].parle = 2.6; S.voix(2.5); }, premiere ? 400 : 1300); }
     else if (p === "fin") S.fin();
     if (p === "passe" && !premiere) S.cloche();
   } else if (p === "cible") brancheVoir();
@@ -140,7 +138,7 @@ function affiche() {
 function brancheVoir() { // la cible ne se montre que tant que le doigt reste appuyé
   const b = $("voir"); if (!b) return; let vu = false;
   const on = (e) => { e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch {} roue.regarde(true); b.textContent = "Lâchez pour cacher"; vu = true; };
-  const off = () => { if (!vu) return; roue.regarde(false); b.textContent = "Revoir la cible"; b.classList.add("second"); $("f-indice").hidden = false; $("aide").textContent = "Dites votre indice à voix haute, puis rendez le téléphone. L'écrire est facultatif, mais le journal lit tout."; };
+  const off = () => { if (!vu) return; roue.regarde(false); b.textContent = "Revoir la cible"; b.classList.add("second"); $("f-indice").hidden = false; $("aide").textContent = "Dites votre indice à voix haute, puis rendez le téléphone. L'écrire est facultatif."; };
   b.onpointerdown = on; b.onpointerup = b.onpointercancel = off; b.oncontextmenu = (e) => e.preventDefault();
   b.onkeydown = (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) on(e); }; b.onkeyup = (e) => { if (e.key === " " || e.key === "Enter") off(); };
 }
@@ -187,4 +185,4 @@ if (ECRAN) {
 try { if (location.protocol === "https:") navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch {}
 window.__pif = { get st() { return st; }, roue };
 // une fois la roue là, on prépare le reste : la suite s'affiche sans attendre, même sans réseau
-const reserve = () => { if (!roue.pret) return setTimeout(reserve, 800); const l = [...EQUIPES.flatMap((e) => ["", "-yeux", "-gros", "-gros-yeux"].map((x) => `persos/${e.id}${x}`)), "journal", "journal-yeux", "journal-bouche", "coussin0", "coussin1", "paysage", ...LOTS.map((x) => `lots/${x.id}`)]; (async () => { for (const n of l) await image(n).catch(() => {}); })(); }; setTimeout(reserve, 1500);
+const reserve = () => { if (!roue.pret) return setTimeout(reserve, 800); const l = [...EQUIPES.flatMap((e) => ["", "-yeux", "-gros", "-gros-yeux"].map((x) => `persos/${e.id}${x}`)), "coussin0", "coussin1", "paysage", ...LOTS.map((x) => `lots/${x.id}`)]; (async () => { for (const n of l) await image(n).catch(() => {}); })(); }; setTimeout(reserve, 1500);

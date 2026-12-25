@@ -9,7 +9,6 @@ export const buste = (id, cls = "") => `<img class="buste ${cls}" src="img/perso
 // assis sur son coussin ; cote : 0 à gauche, 1 à droite
 export const poupee = (id, cote, cls = "") => `<div class="poupee ${cls}" data-p="${id}" data-cote="${cote}" data-genre="assis"><img src="img/coussin${cote}.webp" alt="" draggable="false"><i></i><div class="corps">${buste(id)}<canvas style="${pc(PLAN.persos[id].yeux, PLAN.assis)}"></canvas></div></div>`;
 export const grosPlan = (id) => `<div class="gros" data-p="${id}" data-genre="gros"><img src="img/persos/${id}-gros.webp" alt="" draggable="false"><canvas style="${pc(PLAN.persos[id].gros, PLAN.gros)}"></canvas></div>`;
-export const presentateur = () => `<div class="gros presentateur" data-genre="journal"><img src="img/journal.webp" alt="" draggable="false"><canvas style="${pc(PLAN.jyeux, PLAN.journal)}"></canvas><canvas style="${pc(PLAN.jbouche, PLAN.journal)}"></canvas></div>`;
 
 // Paupières lentes. p : 0 ouverte à 3 fermée. toi : le regard se pose sur la personne qui tient l'écran ; il ne change que les yeux fermés.
 export class Yeux {
@@ -27,10 +26,9 @@ function fondu(c, bande, l, h, suite, p) { // suite : quatre images, de l'œil o
 }
 export class Poupee {
   constructor(el) {
-    this.el = el; this.id = el.dataset.p; this.cote = +el.dataset.cote || 0; this.genre = el.dataset.genre; this.y = new Yeux(1.5 + Math.random() * 3); this.r = 3; this.salut = 0; this.parle = 0; this.t = Math.random() * 9;
-    const Z = this.genre === "assis" ? PLAN.persos[this.id].yeux : this.genre === "gros" ? PLAN.persos[this.id].gros : PLAN.jyeux, n = this.genre === "assis" ? `persos/${this.id}-yeux` : this.genre === "gros" ? `persos/${this.id}-gros-yeux` : "journal-yeux";
+    this.el = el; this.id = el.dataset.p; this.cote = +el.dataset.cote || 0; this.genre = el.dataset.genre; this.y = new Yeux(1.5 + Math.random() * 3); this.r = 3; this.salut = 0; this.t = Math.random() * 9;
+    const Z = this.genre === "assis" ? PLAN.persos[this.id].yeux : PLAN.persos[this.id].gros, n = this.genre === "assis" ? `persos/${this.id}-yeux` : `persos/${this.id}-gros-yeux`;
     this.c = el.querySelector("canvas"); [, , this.l, this.h] = Z; this.c.width = this.l; this.c.height = this.h; image(n).then((i) => (this.bande = i)).catch(() => {});
-    if (this.genre === "journal") { this.b = el.querySelectorAll("canvas")[1]; [, , this.bl, this.bh] = PLAN.jbouche; this.b.width = this.bl; this.b.height = this.bh; image("journal-bouche").then((i) => (this.levres = i)).catch(() => {}); }
   }
   // angle : où est le nez à suivre ; ferme, choc, salue : comme leur nom l'indique
   dessine(dt, T, { angle = null, ferme = false, choc = false, salue = false, vite = 6 } = {}) {
@@ -40,10 +38,7 @@ export class Poupee {
       fondu(this.c, this.bande, this.l, this.h, [choc ? 17 : this.y.toi ? 14 : this.cote * 7 + Math.round(this.r), 15, 15, 16], this.y.p);
       this.salut += ((salue ? 1 : 0) - this.salut) * Math.min(1, dt * 2.2); const s = calme ? 0 : Math.sin(T / 1900 + this.cote * 2) * 0.006, q = this.salut;
       this.el.lastElementChild.style.transform = `scale(${1 - s * 0.5},${(1 + s) * (1 - 0.13 * q)}) skewX(${(this.cote ? 1 : -1) * 3 * q}deg)`; // elles respirent, et s'inclinent
-    } else fondu(this.c, this.bande, this.l, this.h, [this.genre === "gros" ? (this.y.toi ? -1 : 2) : this.y.toi ? -1 : 2, 0, 0, 1], this.y.p);
-    if (this.levres) { // la bouche du présentateur : lente, jamais tout à fait en rythme
-      const o = this.parle > 0 ? Math.max(0, Math.sin(T / 74) * 0.7 + Math.sin(T / 131) * 0.6) : 0; this.parle -= dt; const k = o < 0.15 ? 0 : o < 0.7 ? 1 : 2; if (k !== this.k) { this.k = k; const d = this.b.getContext("2d"); d.clearRect(0, 0, this.bl, this.bh); if (k) d.drawImage(this.levres, (k - 1) * this.bl, 0, this.bl, this.bh, 0, 0, this.bl, this.bh); }
-    }
+    } else fondu(this.c, this.bande, this.l, this.h, [this.y.toi ? -1 : 2, 0, 0, 1], this.y.p);
   }
 }
 // Fait vivre les personnages posés dans une page (hors de la roue, qui s'occupe des siens). Sur leur coussin, elles s'observent, puis vous regardent.

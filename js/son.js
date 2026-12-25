@@ -46,13 +46,6 @@ export const S = {
   cloche() { for (const [r, v, d] of [[1, 0.2, 3.2], [2.71, 0.09, 2], [5.15, 0.05, 1.1]]) corps(523 * r, 522 * r, d, v, 0.7); },
   generique() { let t = 0, d = 0.34; for (let i = 0; i < 9; i++) { bois(0.35 + i * 0.05, t); t += d; d *= 0.76; } taiko(1, t + 0.12); vibre([20, 1300, 60]); }, // les claquoirs du théâtre, de plus en plus serrés
   fin() { [294, 440, 392, 330, 294, 220, 294].forEach((f, i) => koto(f, 0.5, i * 0.42, 1.7)); taiko(0.9, 3); this.cloche(); },
-  journal() { [587, 587, 880, 784].forEach((f, i) => corps(f, f, 0.5, 0.2, 0.4, [0, 0.16, 0.32, 0.62][i], "triangle")); taiko(0.6, 0.32); },
-  // la voix du présentateur : grave, égale, incompréhensible
-  voix(duree = 2.2) {
-    if (!pret()) return; const V = [[700, 1150], [480, 1750], [330, 2100], [470, 900], [340, 760], [420, 1450]]; let t = 0.02, f = 112;
-    while (t < duree) { const [a, b] = V[Math.floor(Math.random() * V.length)], d = 0.09 + Math.random() * 0.09, T = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain(); f += (104 + Math.random() * 16 - f) * 0.6; o.type = "sawtooth"; o.frequency.setValueAtTime(f, T); o.frequency.linearRampToValueAtTime(f * 0.97, T + d);
-      g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(0.34, T + 0.02); g.gain.setValueAtTime(0.34, T + d - 0.03); g.gain.linearRampToValueAtTime(0.0001, T + d); for (const [x, q] of [[a, 7], [b, 9]]) { const k = ac.createBiquadFilter(); k.type = "bandpass"; k.frequency.value = x; k.Q.value = q; o.connect(k).connect(g); } g.connect(sec); g.connect(salle); o.start(T); o.stop(T + d + 0.01); t += d + (Math.random() < 0.18 ? 0.16 : 0.015); }
-  },
   toux() { for (const [d, v] of [[0, 0.5], [0.24, 0.32]]) { choc(620, 1.2, 0.11, v, 1.4, d); corps(170, 95, 0.1, v * 0.4, 1, d, "triangle"); } },
   folie() { // une seconde et demie de salle de jeux
     vibre([40, 40, 40, 40, 40, 40, 40, 40, 200]); [523, 659, 784, 1047, 784, 1047, 1319, 1568, 1319, 1568, 2093, 1568, 2093, 2637, 2093, 2637].forEach((f, i) => corps(f, f, 0.13, 0.11, 0.2, i * 0.1, "square")); for (let i = 0; i < 8; i++) { choc(i % 2 ? 5200 : 180, i % 2 ? 0.8 : 1, i % 2 ? 0.06 : 0.12, i % 2 ? 0.35 : 0.8, 0.1, i * 0.2); corps(i % 2 ? 196 : 131, i % 2 ? 196 : 131, 0.18, 0.16, 0, i * 0.2, "sawtooth"); } for (let i = 0; i < 26; i++) choc(3500 + Math.random() * 3000, 9, 0.03, 0.4, 0.1, 0.2 + Math.random() * 1.4);

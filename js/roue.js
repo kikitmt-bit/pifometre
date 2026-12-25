@@ -16,7 +16,7 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
     <div id="attente"><b aria-hidden="true">しばらくお待ちください</b><span>Les participants s'installent.</span></div>`;
   const $ = (i) => racine.querySelector("#" + i), rond = $("roue"), toile = $("toile"), cx = toile.getContext("2d"), dc = $("cible"), cc = dc.getContext("2d");
   let a = 0, v = 0, tient = false, lache = 0, cran = 50, mode = "repos", pose = null, cible = null, balaie = null, t0 = 0, sens = 1, fini = null;
-  let vu = 0, bout = 0, boutV = 0, lon = 1, lonV = 0, lonC = 1, sag = 0, ouvre = 0, ouvreC = 0, vivant = false, choc = 0, fete = false, moue = 0, bou = [1, 0, 0, 0];
+  let vu = 0, bout = 0, boutV = 0, lon = 1, lonV = 0, lonC = 1, ouvre = 0, ouvreC = 0, vivant = false, choc = 0, fete = false, moue = 0, bou = [1, 0, 0, 0];
   let touche = performance.now(), gestes = 0, silence = 0, ditFin = 0, ditMot = "", duo = "", P = [];
   const T0 = new Yeux(2.5), kanji = (t) => ($("kanji").textContent = t);
 
@@ -93,8 +93,8 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
     }
     const n = pos(a); if (n !== cran) { cran = n; if (mode === "joue" || (mode === "tourne" && gestes)) S.cran(n); rond.setAttribute("aria-valuenow", n / 10); if (mode === "joue" && pose === null) surNez(n); }
     const c = a - ((0.72 * PAS) / (2 * Math.PI)) * Math.sin((2 * Math.PI * a) / PAS); // elle colle à chaque cran puis saute au suivant
-    const avant = vu; vu += (c - vu) * Math.min(1, dt * 55); const w = (vu - avant) / dt, mou = sag ? 7 : 17;
-    boutV += ((vu + sag - bout) * (sag ? 170 : 760) - boutV * mou + w * mou * 0.55) * dt; bout += boutV * dt; // le bout du nez est en caoutchouc
+    const avant = vu; vu += (c - vu) * Math.min(1, dt * 55); const w = (vu - avant) / dt;
+    boutV += ((vu - bout) * 760 - boutV * 17 + w * 9.35) * dt; bout += boutV * dt; // le bout du nez est en caoutchouc
     lonV += ((lonC - lon) * 420 - lonV * 26) * dt; lon += lonV * dt;
   }
 
@@ -137,11 +137,11 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
   }
   async function termine(anime) {
     const f = fini, p = f.pts; balaie = null; mode = "fini"; cache(0, 0); vie(); const e = `Écart de ${dixieme(f.ecart)}.`; ditFin = 0; dit(e, 1e7);
-    if (!p) sag = (a < 0 ? -1 : 1) * 30;
-    if (anime) { choc = 1.1; if (p >= 4 && !calme) { S.bien(p); await new Promise((r) => setTimeout(r, 380)); fete = true; await folie(duo.split("|"), p > 4 ? "Au poil de nez !" : "En plein dans le pif !"); fete = false; choc = 0; dit("Reprenons.", 1700); setTimeout(() => mode === "fini" && fini === f && dit(e, 1e7), 1900); } else if (p) S.bien(p); else S.rate(); }
+    if (!p) lonC = 0.8; // raté : le nez rentre un peu, de honte, mais il reste exactement où l'équipe l'a posé
+    if (anime) { choc = 1.1; if (p >= 4 && !calme) { S.bien(p); await new Promise((r) => setTimeout(r, 380)); fete = true; await folie(duo.split("|"), f.ecart <= 1 ? "Au poil de nez !" : "En plein dans le pif !"); fete = false; choc = 0; dit("Reprenons.", 1700); setTimeout(() => mode === "fini" && fini === f && dit(e, 1e7), 1900); } else if (p) S.bien(p); else S.rate(); }
     f.ok?.();
   }
-  function remet() { cible = null; vuCache = ""; fini = null; cache(-90, 90); if (pret) peinsCible(); sag = 0; lonC = 1; balaie = null; ouvre = ouvreC = 0; choc = 0; ditFin = 0; tient = false; rond.classList.remove("tient"); vie(); }
+  function remet() { cible = null; vuCache = ""; fini = null; cache(-90, 90); if (pret) peinsCible(); lonC = 1; balaie = null; ouvre = ouvreC = 0; choc = 0; ditFin = 0; tient = false; rond.classList.remove("tient"); vie(); }
 
   // --- en route
   function taille() { const r = rond.getBoundingClientRect(), t = Math.min(F, Math.round(r.width * Math.min(devicePixelRatio || 1, 2.4))); if (t > toile.width || !taille.faite) { taille.faite = t > 0; toile.width = toile.height = dc.width = dc.height = t; vuCache = ""; if (pret) { peinsCible(); peins(); } } } // elle ne fait que grandir : la rétrécir effaçait tout, au moment même du résultat

@@ -1,17 +1,16 @@
 // Les règles du jeu, sans écran ni réseau. Positions en dixièmes : 0 (tout à gauche) à 100 (tout à droite).
 import { THEMES } from "./themes.js";
-import { depeche } from "./journal.js";
 export const JEU = "pifometre", VERSION = 1;
 // Deux équipes sont tirées au sort à chaque partie. id : le nom de leurs images dans img/persos.
 export const EQUIPES = [
-  { id: "rape", nom: "Les Râpes", de: "des Râpes", un: "une râpe", mot: "Vexées. Ne souhaitent pas en parler." },
-  { id: "biscotte", nom: "Les Biscottes", de: "des Biscottes", un: "une biscotte", mot: "Fragiles. Elles avaient prévenu." },
-  { id: "oeuf", nom: "Les Œufs", de: "des Œufs", un: "un œuf", mot: "Sortis de l'eau. Encore sous le choc." },
-  { id: "glacon", nom: "Les Glaçons", de: "des Glaçons", un: "un glaçon", mot: "Ne pourront pas rester longtemps." },
-  { id: "eponge", nom: "Les Éponges", de: "des Éponges", un: "une éponge", mot: "Ont tout absorbé. Même ça." },
-  { id: "rouleau", nom: "Les Rouleaux", de: "des Rouleaux", un: "un rouleau", mot: "Bientôt au bout." },
-  { id: "patate", nom: "Les Patates", de: "des Patates", un: "une patate", mot: "Ont germé pendant l'attente." },
-  { id: "tirebouchon", nom: "Les Tire-bouchons", de: "des Tire-bouchons", un: "un tire-bouchon", mot: "Lèvent les bras depuis 1983." },
+  { id: "rape", nom: "Les Râpes", de: "des Râpes", mot: "Vexées. Ne souhaitent pas en parler." },
+  { id: "biscotte", nom: "Les Biscottes", de: "des Biscottes", mot: "Fragiles. Elles avaient prévenu." },
+  { id: "oeuf", nom: "Les Œufs", de: "des Œufs", mot: "Sortis de l'eau. Encore sous le choc." },
+  { id: "glacon", nom: "Les Glaçons", de: "des Glaçons", mot: "Ne pourront pas rester longtemps." },
+  { id: "eponge", nom: "Les Éponges", de: "des Éponges", mot: "Ont tout absorbé. Même ça." },
+  { id: "rouleau", nom: "Les Rouleaux", de: "des Rouleaux", mot: "Bientôt au bout." },
+  { id: "patate", nom: "Les Patates", de: "des Patates", mot: "Ont germé pendant l'attente." },
+  { id: "tirebouchon", nom: "Les Tire-bouchons", de: "des Tire-bouchons", mot: "Lèvent les bras depuis 1983." },
 ];
 export const LOTS = [
   { id: "pince", nom: "une pince à linge", mot: "Une seule. D'habitude, elles vont par lot." },
@@ -26,7 +25,7 @@ const PLAGE = [3, 8, 13]; // écart maximum (en dixièmes) pour 4, 3 et 2 points
 
 export const lire = (i) => { const [g, d] = THEMES[i].replace(/^\*/, "").split("|"); return { g, d, piquant: THEMES[i][0] === "*" }; };
 export const virgule = (n) => (n / 10).toFixed(1).replace(".", ",");
-export const points = (e) => (e <= 1 ? 5 : e <= PLAGE[0] ? 4 : e <= PLAGE[1] ? 3 : e <= PLAGE[2] ? 2 : 0);
+export const points = (e) => (e <= PLAGE[0] ? 4 : e <= PLAGE[1] ? 3 : e <= PLAGE[2] ? 2 : 0);
 export const neuf = () => ({ jeu: JEU, v: VERSION, seq: 0, phase: "accueil", mode: "equipes", but: 10, enfants: false, noms: [[], []], duo: [0, 1] });
 export const autre = (st) => 1 - st.tour;
 export const parie = (st) => st.mode === "equipes";
@@ -70,7 +69,7 @@ export function joue(st, a, { rand = Math.random, vus = new Set() } = {}) {
     case "lance":
       if ((!hors && P !== "fin") || manque(st)) return false;
       st.tour = P === "fin" && st.premier === 0 ? 1 : 0; st.premier = st.tour; st.score = [0, 0]; if (st.mode === "equipes") st.score[1 - st.tour] = 1; // qui commence en second part avec un point
-      if (P !== "fin") st.passe = [0, 0]; st.manche = 0; st.hist = []; st.reste = CARTES; st.subite = 0; st.gagnant = null; st.flash = null; st.journal = 0; manche(st, vus, rand); return true;
+      if (P !== "fin") st.passe = [0, 0]; st.manche = 0; st.hist = []; st.reste = CARTES; st.subite = 0; st.gagnant = null; manche(st, vus, rand); return true;
     case "medium": if (P !== "passe") return false; st.phase = "theme"; return true;
     case "autres": if (P !== "theme" || !st.change) return false; st.change = false; st.choix = pioche(st, vus, rand); return true;
     case "theme": if (P !== "theme" || !st.choix.includes(a.i)) return false; st.theme = a.i; st.phase = "cible"; return true;
@@ -79,7 +78,7 @@ export function joue(st, a, { rand = Math.random, vus = new Set() } = {}) {
     case "valide": if (P !== "vise") return false; if (parie(st)) st.phase = "pari"; else compte(st); return true;
     case "corrige": if (P !== "pari") return false; st.phase = "vise"; return true;
     case "pari": if (P !== "pari" || ![-1, 1].includes(a.v)) return false; st.pari = a.v; compte(st); return true;
-    case "suite": if (P === "flash") { st.flash = null; manche(st, vus, rand); return true; } if (P !== "revele") return false; suite(st, vus, rand); return true;
+    case "suite": if (P === "flash") { delete st.flash; manche(st, vus, rand); return true; } /* partie gardée au milieu de l'ancien flash info */ if (P !== "revele") return false; suite(st, vus, rand); return true;
     case "refaire": if (!["passe", "theme", "cible", "vise", "pari"].includes(P)) return false; st.manche--; manche(st, vus, rand); return true;
     case "saute": if (P !== "passe") return false; st.passe[quiPasse(st)]++; return true;
   }
@@ -90,7 +89,7 @@ const quiPasse = (st) => (st.mode === "ensemble" ? 0 : st.tour);
 function compte(st) {
   const e = Math.abs(st.cible - st.nez), p = points(e), eq = st.tour, r = { ecart: e, pts: p, pari: 0, avant: [...st.score] };
   if (st.mode === "ensemble") { // plein centre : 3 points, mais un thème de plus
-    r.pts = p >= 4 ? p - 1 : p; r.bonus = p >= 4; st.score[0] += r.pts; st.reste += (r.bonus ? 1 : 0) - 1; r.fin = st.reste <= 0;
+    r.pts = p === 4 ? 3 : p; r.bonus = p >= 4; st.score[0] += r.pts; st.reste += (r.bonus ? 1 : 0) - 1; r.fin = st.reste <= 0;
   } else {
     st.score[eq] += p;
     if (p < 4 && Math.sign(st.cible - st.nez) === st.pari) { r.pari = 1; st.score[1 - eq]++; }
@@ -108,13 +107,7 @@ function suite(st, vus, rand) {
   st.passe[quiPasse(st)]++;
   if (r.fin) { let l = Math.floor(rand() * LOTS.length); if (l === st.lot) l = (l + 1) % LOTS.length; st.lot = l; st.phase = "fin"; return; }
   if (st.mode === "equipes" && !r.rejoue) st.tour = 1 - st.tour;
-  if (st.manche - (st.journal || 0) >= 2 && rand() < 0.6) { flash(st, rand); return; } // un flash info de temps en temps, jamais deux de suite
   manche(st, vus, rand);
-}
-function flash(st, rand) {
-  const h = st.hist.at(-1), { g, d } = lire(h.theme), l = EQUIPES.map((_, i) => i).filter((i) => !(st.duo || []).includes(i)), t = l[Math.floor(rand() * l.length)];
-  const { n, titre, sous } = depeche({ indice: h.indice, qui: h.qui, g, d, ecart: virgule(h.ecart), un: EQUIPES[t].un, deja: st.depeches || [], rand });
-  st.depeches = [...(st.depeches || []), n].slice(-12); st.flash = { titre, sous, temoin: t, heure: 60 + Math.floor(rand() * 39) }; st.journal = st.manche; st.phase = "flash";
 }
 export const moyenne = (l) => (l.length ? l.reduce((s, h) => s + h.ecart, 0) / l.length : null);
 export function bilan(st) {
