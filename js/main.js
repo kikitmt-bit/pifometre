@@ -128,7 +128,7 @@ function affiche() {
   if (neuve) {
     scrollTo(0, 0); roue.marche(!!v.scene); veille();
     if (["accueil", "liaison", "pret", "passe", "theme"].includes(p) || (p === "cible" && ECRAN)) { if (roue.mode !== "tourne") { roue.repos(); if (premiere) setTimeout(() => roue.elan(120), 500); } }
-    else if (p === "cible") { roue.montre(st.cible); brancheVoir(); }
+    else if (p === "cible") { roue.montre(st.cible, st.mode === "ensemble" && deux(st)); brancheVoir(); }
     else if (p === "vise") roue.joue(st.nez);
     else if (p === "pari") roue.fixe(st.nez);
     else if (p === "revele") roue.revele(st.nez, st.cible, st.res.pts + (st.mode === "ensemble" && st.res.bonus ? 1 : 0), st.res.ecart, premiere).then(() => { if (vue !== cle) return; fini = true; const a = st.res.avant, r = VUES.revele(); $("bas").innerHTML = fr(r.bas); $("app").classList.add("fini"); $("app").dataset.gain = st.res.pts; barre(st.score); st.score.forEach((n, e) => { if (n !== a[e]) { document.querySelectorAll(".eq")[e]?.classList.add("bond"); setTimeout(S.point, 700 + e * 160); } }); });

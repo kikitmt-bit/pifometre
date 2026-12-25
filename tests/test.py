@@ -77,7 +77,7 @@ with sync_playwright() as p:
             if not (OUT / "f-flash.png").exists() or time.time() - (OUT / "f-flash.png").stat().st_mtime > 300: g.wait_for_timeout(1900); cap(g, "f-flash")
             fait(g, "suite")
     def medium(g, indice="", capt=None):
-        journal(g); attends(g, "passe"); capt and (g.wait_for_timeout(500), cap(g, capt + "-passe")); fait(g, "medium"); attends(g, "theme"); capt and cap(g, capt + "-theme"); g.click("button.theme >> nth=0"); attends(g, "cible")
+        journal(g); attends(g, "passe"); capt and (g.wait_for_timeout(500), cap(g, capt + "-passe")); fait(g, "medium"); attends(g, "theme"); capt and cap(g, capt + "-theme"); g.click("button.theme >> nth=0"); attends(g, "cible"); m = g.evaluate("__pif.roue.dit"); s_ = st(g); seul = s_["mode"] == "ensemble" and (len(sum(s_["noms"], [])) or s_["nb"]) == 2; assert ("L'autre ne regarde" in m) == seul, m
         q = g.locator("#voir").bounding_box(); g.mouse.move(q["x"] + 40, q["y"] + 20); g.mouse.down(); g.wait_for_timeout(450); capt and cap(g, capt + "-cible"); assert g.evaluate("__pif.roue.mode") == "montre"; g.mouse.up(); g.wait_for_timeout(300); capt and cap(g, capt + "-indice")
         if indice: g.fill("#in-indice", indice)
         g.click("#f-indice button"); attends(g, "vise")

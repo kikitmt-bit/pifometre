@@ -165,7 +165,7 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
     repos(k = "本日放送") { mode = "tourne"; gestes = 0; t0 = performance.now(); remet(); kanji(k); },
     elan(x) { if (!calme) v = x; },
     // le médium regarde la cible : le nez rentre, les équipes ferment les yeux, l'éventail s'ouvre tant que le doigt appuie
-    montre(c) { remet(); mode = "montre"; v = 0; pose = null; a = 0; cible = c; cache(-90, 90); lonC = 0.12; kanji("極秘"); dit("Les autres ne regardent pas.", 1e7); },
+    montre(c, deux) { remet(); mode = "montre"; v = 0; pose = null; a = 0; cible = c; cache(-90, 90); lonC = 0.12; kanji("極秘"); dit(deux ? "L'autre ne regarde pas." : "Les autres ne regardent pas.", 1e7); },
     regarde(o) { if (mode !== "montre") return; ouvreC = o ? 1 : 0; balaie = o ? ang(cible) : null; ditFin = 0; dit(o ? `La cible est à ${dixieme(cible)}.` : "Personne n'a rien vu.", 1e7); },
     joue(n) { remet(); mode = "joue"; gestes = 0; v = 0; pose = null; a = vu = bout = ang(n); cran = n; kanji("長考中"); },
     suis(n) { if (mode === "joue" && !tient && performance.now() - lache > 500 && n !== pos(a)) { pose = ang(n); v = 0; gestes++; vie(); } },
