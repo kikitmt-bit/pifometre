@@ -29,17 +29,18 @@ MOTEUR = r"""async () => {
   const M = await import('./js/moteur.js'), { THEMES } = await import('./js/themes.js'), bad = [], ok = (c, m) => { if (!c && bad.length < 12) bad.push(m); };
   ok(new Set(THEMES).size === THEMES.length, 'thème en double'); for (const t of THEMES) { const p = t.replace(/^\*/, '').split('|'); ok(p.length === 2 && p.every((x) => x.trim() && x.length <= 34), 'thème mal écrit : ' + t); }
   ok([0,1,2,3,4,8,9,13,14].map(M.points).join() === '5,5,4,4,3,3,2,2,0', 'barème');
-  const stat = { manches: 0, parties: 0, revanche: 0, egalite: 0, rejoue: 0, coop: 0, gagne: 0, p0: 0, flash: 0, sans: 0 }; let longue = 0;
+  const stat = { manches: 0, parties: 0, revanche: 0, egalite: 0, rejoue: 0, coop: 0, gagne: 0, p0: 0, flash: 0 }; let longue = 0;
   for (let n = 0; n < 2500; n++) {
     const st = M.neuf(), vus = new Set(), go = (a) => M.joue(st, a, { vus }), coop = n % 4 === 0;
-    ok(go({ t: 'mode', v: coop ? 'ensemble' : 'equipes' }), 'mode'); for (let i = 0; i < n % 7; i++) go({ t: 'ajoute', n: 'P' + i }); ok(!go({ t: 'ajoute', n: ' p0 ' }) || !(n % 7), 'doublon de prénom'); if (n % 3) go({ t: 'melange' }); { const d = [...st.duo]; ok(go({ t: 'convoque' }) && st.duo[0] !== st.duo[1] && !st.duo.some((i) => d.includes(i)) && st.duo.every((i) => M.EQUIPES[i]), 'équipes tirées au sort'); }
-    ok(Math.abs(st.noms[0].length - st.noms[1].length) <= 1, 'équipes inégales'); go({ t: 'option', enfants: n % 2 === 0, but: [10, 15, 20][n % 3] }); ok(go({ t: 'lance' }), 'lance'); ok(coop || st.score[1] === 1, 'le second part avec 1');
+    ok(go({ t: 'mode', v: coop ? 'ensemble' : 'equipes', nb: coop ? 2 + (n % 2) : 4 }), 'mode'); for (let i = 0; i < n % 7; i++) go({ t: 'ajoute', n: 'P' + i }); ok(!go({ t: 'ajoute', n: ' p0 ' }) || !(n % 7), 'doublon de prénom'); if (n % 3) go({ t: 'melange' }); { const d = [...st.duo]; ok(go({ t: 'convoque' }) && st.duo[0] !== st.duo[1] && !st.duo.some((i) => d.includes(i)) && st.duo.every((i) => M.EQUIPES[i]), 'équipes tirées au sort'); }
+    ok(Math.abs(st.noms[0].length - st.noms[1].length) <= 1, 'équipes inégales'); go({ t: 'option', enfants: n % 2 === 0, but: [10, 15, 20][n % 3] });
+    if (!coop && st.noms.flat().length % 4 && st.noms.flat().length < 4) { ok(M.manque(st) && !go({ t: 'lance' }), 'équipes à ' + st.noms.flat().length); while (st.noms.flat().length < 4) go({ t: 'ajoute', n: 'Q' + st.noms.flat().length }); } ok(!M.manque(st) && go({ t: 'lance' }), 'lance'); ok(coop || st.score[1] === 1, 'le second part avec 1');
     let k = 0, avant = null; const habile = [6, 15, 30][n % 3];
     while (st.phase !== 'fin' && k++ < 200) {
       const tour = st.tour, sc = [...st.score]; ok(!('cible' in M.visible(st)), 'cible visible'); ok(!go({ t: 'suite' }) && !go({ t: 'valide' }), 'action hors tour'); ok(go({ t: 'medium' }), 'medium'); if (k % 5 === 0) { ok(go({ t: 'autres' }) && !go({ t: 'autres' }), 'autres thèmes'); }
       ok(st.choix.length === 2 && st.choix[0] !== st.choix[1], 'deux thèmes'); if (st.enfants) ok(st.choix.every((i) => !M.lire(i).piquant), 'piquant avec des enfants'); ok(!('choix' in M.visible(st)), 'choix visible');
       go({ t: 'theme', i: st.choix[0] }); ok(!('cible' in M.visible(st)), 'cible visible 2'); go({ t: 'indice', v: 'x' }); go({ t: 'nez', v: Math.max(0, Math.min(100, Math.round(st.cible + (Math.random() - .5) * habile * 2))) }); go({ t: 'valide' });
-      if (!coop) { const seul = st.noms[st.tour].length === 1 && st.noms[1 - st.tour].length > 0; ok((st.phase === 'pari') === (!seul && !st.sansPari), 'pari demandé à tort : ' + JSON.stringify(st.noms)); if (seul || st.sansPari) { stat.sans++; ok(!st.res.pari, 'bonus sans pari'); } else if (Math.random() < .01) { ok(go({ t: 'sanspari' }) && st.phase === 'revele' && st.sansPari, 'nous ne sommes que deux'); } else go({ t: 'pari', v: Math.random() < .5 ? -1 : 1 }); } else ok(st.phase === 'revele', 'pari tous ensemble');
+      if (!coop) { ok(st.phase === 'pari', 'pari'); go({ t: 'pari', v: Math.random() < .5 ? -1 : 1 }); } else ok(st.phase === 'revele', 'pari tous ensemble');
       ok(st.phase === 'revele' && st.res.ecart === Math.abs(st.cible - st.nez), 'révélé'); const r = st.res; stat.manches++;
       if (!coop) { ok(st.score[tour] === sc[tour] + r.pts && st.score[1 - tour] === sc[1 - tour] + r.pari, 'compte'); ok(!(r.pts >= 4 && r.pari), 'pari malgré plein centre'); if (r.rejoue) { stat.rejoue++; ok(st.score[tour] < st.score[1 - tour], 'rejoue devant'); } if (r.egalite) stat.egalite++; }
       go({ t: 'suite' }); if (!coop && st.phase !== 'fin') ok((st.tour === tour) === !!r.rejoue, 'tour suivant');
@@ -86,7 +87,7 @@ with sync_playwright() as p:
         g = page(tel()); r = g.evaluate(MOTEUR); print(r["stat"], "plus longue", r["longue"], "thèmes", r["themes"]); assert not r["bad"], r["bad"]
 
     if PART == "equipes":
-        g = page(tel()); g.wait_for_timeout(1500); cap(g, "1-accueil"); fait(g, "mode", "equipes")
+        g = page(tel()); g.wait_for_timeout(1500); cap(g, "1-accueil"); fait(g, "mode", 4)
         for n in ["Léa", "Papi Jo", "Maman", "Tom"]: g.fill("#in-nom", n); g.keyboard.press("Enter")
         assert st(g)["noms"] == [["Léa", "Maman"], ["Papi Jo", "Tom"]], st(g)["noms"]; fait(g, "melange"); fait(g, "bascule", "Tom"); fait(g, "bascule", "Tom"); cap(g, "2-equipes"); fait(g, "lance")
         k = 0; ecarts = [6, 0, 12, 40, 2, 1, 20, 3, 5, 0, 0, 0, 0]
@@ -105,22 +106,24 @@ with sync_playwright() as p:
         fait(g, "regles"); g.wait_for_timeout(200); cap(g, "9-regles")
 
     if PART == "ensemble":
-        g = page(tel(360, 640)); fait(g, "mode", "ensemble"); g.fill("#in-nom", "Zoé"); g.keyboard.press("Enter"); g.check("#in-enfants"); cap(g, "e-prepa"); fait(g, "lance"); k = 0
+        g = page(tel(360, 640)); fait(g, "mode", 3); g.fill("#in-nom", "Zoé"); g.keyboard.press("Enter"); g.check("#in-enfants"); cap(g, "e-prepa"); fait(g, "lance"); k = 0
         while st(g)["phase"] != "fin":
             medium(g, "Le chien" if k % 2 else ""); c = st(g)["cible"]; e = [0, 7, 30, 12, 2, 7, 7, 7, 7, 7][k]; vise = c - e if c > 50 else c + e; tourne(g, vise); k == 0 and cap(g, "e-vise"); fait(g, "valide"); suite(g); g.wait_for_timeout(200); k == 0 and cap(g, "e-resultat"); fait(g, "suite"); k += 1; assert k < 12
             if k == 1: g.emulate_media(reduced_motion="reduce"); g.reload(); g.wait_for_function("window.__pif")
         s = st(g); g.wait_for_timeout(300); cap(g, "e-fin"); print("thèmes joués", k, "points", s["score"][0]); assert k == 9 and s["score"][0] == 4 + 3 + 0 + 2 + 3 + 3 * 4, s["score"]
 
-    if PART == "deux":  # à deux, personne ne peut parier
-        g = page(tel()); fait(g, "mode", "equipes"); [(g.fill("#in-nom", n), g.keyboard.press("Enter")) for n in ("Léa", "Tom")]; assert g.is_visible(".avis"); g.wait_for_timeout(300); cap(g, "x-avis"); fait(g, "lance")
+    if PART == "deux":  # à 2 et à 3, on joue ensemble ; les équipes demandent deux prénoms chacune, ou aucun
+        g = page(tel()); fait(g, "mode", 2); assert st(g)["mode"] == "ensemble"; g.wait_for_timeout(300); cap(g, "x-prepa"); fait(g, "lance"); attends(g, "passe"); assert "L'autre regarde" in g.inner_text("#haut"); g.wait_for_timeout(300); cap(g, "x-passe"); fait(g, "menu"); fait(g, "regles"); [fait(g, "regles", k) for k in (1, 2)]; t = g.inner_text("#regles"); assert "on échange" in t and "onus" not in t, t; fait(g, "regles", 3); g.wait_for_timeout(200); cap(g, "x-regles"); t = g.inner_text("#regles"); assert "16 points" in t and "équipe" not in t, t; g.click("#regles .btn:not(.second)")
         for k in range(2): medium(g, "Le chien"); tourne(g, min(100, st(g)["cible"] + 6)); fait(g, "valide"); attends(g, "revele"); suite(g); assert "onus" not in g.inner_text("#bas"), g.inner_text("#bas"); g.wait_for_timeout(300); k or cap(g, "x-resultat"); fait(g, "suite")
-        g = page(tel(320, 568)); g.emulate_media(reduced_motion="reduce"); fait(g, "mode", "equipes"); fait(g, "lance"); medium(g, ""); fait(g, "valide"); attends(g, "pari"); g.wait_for_timeout(300); cap(g, "x-pari"); fait(g, "sanspari"); attends(g, "revele"); suite(g); fait(g, "suite"); medium(g, ""); fait(g, "valide"); attends(g, "revele"); print("sans prénoms : demandé une seule fois")
-        fait(g, "menu"); fait(g, "accueil"); fait(g, "mode", "equipes"); [(g.fill("#in-nom", n), g.keyboard.press("Enter")) for n in ("Léa", "Tom")]; g.click(".avis button"); s = st(g); assert s["mode"] == "ensemble" and sum(s["noms"], []) == ["Léa", "Tom"], s; print("passage à « tous ensemble », prénoms gardés")
+        g = page(tel(320, 568)); g.emulate_media(reduced_motion="reduce"); fait(g, "accueil") if st(g)["phase"] != "accueil" else None; fait(g, "mode", 4); g.wait_for_timeout(200); cap(g, "x-equipes")
+        for k, n in enumerate(("Léa", "Tom", "Papi", "Zoé")): assert g.locator("[data-fait=lance]").count() == (k == 0), k; g.fill("#in-nom", n); g.keyboard.press("Enter"); k == 1 and (g.wait_for_timeout(200), cap(g, "x-manque"))
+        fait(g, "bascule", "Tom"); assert "par équipe" in g.inner_text("#bas") and not g.locator("[data-fait=lance]").count(); fait(g, "bascule", "Tom"); fait(g, "mode", 1); s = st(g); assert s["mode"] == "ensemble" and len(sum(s["noms"], [])) == 4, s; fait(g, "mode", 4); assert st(g)["mode"] == "equipes"
+        fait(g, "lance"); medium(g, ""); fait(g, "valide"); attends(g, "pari"); g.wait_for_timeout(300); cap(g, "x-pari"); print("à 2 : tous ensemble ; en équipes : deux prénoms chacune ; on change d'avis sans perdre les prénoms")
 
     if PART == "duo":  # le téléphone et une télé, reliés par le réseau de test
         c = b.new_context(viewport={"width": 412, "height": 780}); tv = page(c, "?ecran&local=tele", "tele"); tv.set_viewport_size({"width": 1280, "height": 720}); tv.wait_for_selector(".code"); code = tv.inner_text(".code"); tv.wait_for_timeout(500); cap(tv, "d1-code")
         g = page(c, "?local=tel", "tel"); fait(g, "lien"); g.wait_for_selector(".qr svg"); cap(g, "d2-lien"); g.fill("#in-code", "ZZZZ"); g.keyboard.press("Enter"); g.wait_for_timeout(300); assert "Aucun écran" in g.inner_text("#err-lien"); g.fill("#in-code", code.lower()); g.keyboard.press("Enter"); g.wait_for_selector("#lien", state="hidden"); tv.wait_for_selector("text=Écran connecté"); cap(tv, "d3-connecte")
-        fait(g, "mode", "equipes"); g.fill("#in-nom", "Léa"); g.keyboard.press("Enter"); fait(g, "lance"); tv.wait_for_selector("text=au téléphone"); cap(tv, "d4-passe"); fait(g, "medium"); fait(g, "theme", st(g)["choix"][0]); attends(tv, "cible"); assert "cible" not in st(tv); tv.wait_for_timeout(300); cap(tv, "d5-cible"); assert tv.evaluate("__pif.roue.cible") is None
+        fait(g, "mode", 4); [(g.fill("#in-nom", n), g.keyboard.press("Enter")) for n in ("Léa", "Tom", "Papi", "Zoé")]; fait(g, "lance"); tv.wait_for_selector("text=au téléphone"); cap(tv, "d4-passe"); fait(g, "medium"); fait(g, "theme", st(g)["choix"][0]); attends(tv, "cible"); assert "cible" not in st(tv); tv.wait_for_timeout(300); cap(tv, "d5-cible"); assert tv.evaluate("__pif.roue.cible") is None
         q = g.locator("#voir").bounding_box(); g.mouse.move(q["x"] + 40, q["y"] + 20); g.mouse.down(); g.wait_for_timeout(300); g.mouse.up(); g.fill("#in-indice", "Oncle Bernard en short"); g.click("#f-indice button"); attends(tv, "vise")
         cible = st(g)["cible"]; tv.bring_to_front(); tourne(tv, 20); g.wait_for_function("__pif.st.nez === 20", timeout=4000)  # la roue tournée sur la tablette
         g.bring_to_front(); g.wait_for_timeout(700); assert g.evaluate("__pif.roue.nez") == 20; tourne(g, min(100, cible + 2)); tv.wait_for_function(f"__pif.st.nez === {min(100, cible + 2)}", timeout=4000)  # puis sur le téléphone

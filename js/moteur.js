@@ -29,8 +29,13 @@ export const virgule = (n) => (n / 10).toFixed(1).replace(".", ",");
 export const points = (e) => (e <= 1 ? 5 : e <= PLAGE[0] ? 4 : e <= PLAGE[1] ? 3 : e <= PLAGE[2] ? 2 : 0);
 export const neuf = () => ({ jeu: JEU, v: VERSION, seq: 0, phase: "accueil", mode: "equipes", but: 10, enfants: false, noms: [[], []], duo: [0, 1] });
 export const autre = (st) => 1 - st.tour;
-// Le point bonus demande quelqu'un qui n'a ni vu la cible, ni posé le nez. Si le médium est seul dans son équipe, c'est l'autre équipe qui pose le nez : il ne reste personne pour parier.
-export const parie = (st) => st.mode === "equipes" && !st.sansPari && !(st.noms[st.tour].length === 1 && st.noms[1 - st.tour].length);
+export const parie = (st) => st.mode === "equipes";
+export const deux = (st) => (st.noms.flat().length || st.nb) === 2; // pour dire « l'autre » et pas « les autres »
+// À 2 ou 3, pas d'équipes : il n'y aurait personne pour chercher la cible, ou personne pour parier. Les prénoms sont facultatifs, mais c'est tous ou aucun.
+export function manque(st) {
+  const [a, b] = st.noms.map((l) => l.length);
+  return st.mode === "equipes" && a + b && Math.min(a, b) < 2 ? (a + b < 4 ? `Encore ${4 - a - b} prénom${a + b < 3 ? "s" : ""}, ou aucun` : "Deux prénoms au moins par équipe") : "";
+}
 export function medium(st, eq = st.tour) { const l = st.mode === "ensemble" ? st.noms.flat() : st.noms[eq]; return l.length ? l[st.passe[eq] % l.length] : null; }
 
 function convoque(st, rand) { // deux équipes jamais vues à l'instant
@@ -54,7 +59,7 @@ const nettoie = (n) => String(n).replace(/\s+/g, " ").trim().slice(0, 14);
 export function joue(st, a, { rand = Math.random, vus = new Set() } = {}) {
   const P = st.phase, hors = P === "accueil" || P === "equipes";
   switch (a.t) {
-    case "mode": if (!hors) return false; st.mode = a.v === "ensemble" ? "ensemble" : "equipes"; st.phase = "equipes"; st.sansPari = false; return true;
+    case "mode": if (!hors) return false; st.mode = a.v === "ensemble" ? "ensemble" : "equipes"; if ([2, 3, 4].includes(a.nb)) st.nb = a.nb; st.phase = "equipes"; return true;
     case "convoque": if (!hors) return false; convoque(st, rand); return true;
     case "accueil": st.phase = "accueil"; return true;
     case "option": if (!hors) return false; if ([10, 15, 20].includes(a.but)) st.but = a.but; if (typeof a.enfants === "boolean") st.enfants = a.enfants; return true;
@@ -63,7 +68,7 @@ export function joue(st, a, { rand = Math.random, vus = new Set() } = {}) {
     case "bascule": { if (!hors) return false; const e = st.noms[0].includes(a.n) ? 0 : st.noms[1].includes(a.n) ? 1 : -1; if (e < 0) return false; st.noms[e] = st.noms[e].filter((n) => n !== a.n); st.noms[1 - e].push(a.n); return true; }
     case "melange": { if (!hors) return false; const l = st.noms.flat(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } const m = Math.ceil(l.length / 2), s = rand() < 0.5 ? 0 : 1; st.noms = s ? [l.slice(m), l.slice(0, m)] : [l.slice(0, m), l.slice(m)]; return true; }
     case "lance":
-      if (!hors && P !== "fin") return false;
+      if ((!hors && P !== "fin") || manque(st)) return false;
       st.tour = P === "fin" && st.premier === 0 ? 1 : 0; st.premier = st.tour; st.score = [0, 0]; if (st.mode === "equipes") st.score[1 - st.tour] = 1; // qui commence en second part avec un point
       if (P !== "fin") st.passe = [0, 0]; st.manche = 0; st.hist = []; st.reste = CARTES; st.subite = 0; st.gagnant = null; st.flash = null; st.journal = 0; manche(st, vus, rand); return true;
     case "medium": if (P !== "passe") return false; st.phase = "theme"; return true;
@@ -74,7 +79,6 @@ export function joue(st, a, { rand = Math.random, vus = new Set() } = {}) {
     case "valide": if (P !== "vise") return false; if (parie(st)) st.phase = "pari"; else compte(st); return true;
     case "corrige": if (P !== "pari") return false; st.phase = "vise"; return true;
     case "pari": if (P !== "pari" || ![-1, 1].includes(a.v)) return false; st.pari = a.v; compte(st); return true;
-    case "sanspari": if (P !== "pari") return false; st.sansPari = true; compte(st); return true; // sans prénoms, le jeu ne peut pas deviner que vous n'êtes que deux
     case "suite": if (P === "flash") { st.flash = null; manche(st, vus, rand); return true; } if (P !== "revele") return false; suite(st, vus, rand); return true;
     case "refaire": if (!["passe", "theme", "cible", "vise", "pari"].includes(P)) return false; st.manche--; manche(st, vus, rand); return true;
     case "saute": if (P !== "passe") return false; st.passe[quiPasse(st)]++; return true;

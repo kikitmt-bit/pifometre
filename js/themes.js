@@ -6,7 +6,6 @@ Pas grave|Très grave
 Ringard|Stylé
 Truc de jeunes|Truc de vieux
 Mauvais cadeau|Super cadeau
-Petit mensonge|Gros mensonge
 Excuse bidon|Excuse en béton
 Ça sent bon|Ça pue
 Inutile|Indispensable
@@ -56,7 +55,6 @@ Réunion utile|Ça tenait dans un message
 Mauvais acteur|Grand acteur
 Film à voir seul|Film à voir en famille
 Film pour s'endormir|Film pour ne plus dormir
-Film surcoté|Film sous-coté
 Pas drôle|Très drôle
 Chanson de mariage|Chanson d'enterrement
 Musique d'ascenseur|Musique de stade
@@ -91,7 +89,6 @@ Rangé|Champ de bataille
 Se nettoie facilement|Bon à jeter
 On le lave tous les jours|On ne le lave jamais
 Ça gratte|C'est tout doux
-Mou|Dur
 Agréable au toucher|Beurk
 Bruit agréable|Bruit insupportable
 Silencieux|Réveille les voisins
@@ -104,7 +101,6 @@ On le garde|On le revend
 Ça s'emprunte|Ça ne se prête jamais
 Pas cher|Hors de prix
 Bonne affaire|Arnaque
-Vaut son prix|Prix honteux
 Ça vaut dix euros|Ça vaut un rein
 Achat raisonnable|Coup de folie
 Dans le tiroir de la cuisine|Personne n'a ça chez soi
@@ -149,21 +145,16 @@ Superpouvoir nul|Superpouvoir génial
 Utile dans la jungle|Ridicule dans la jungle
 Utile en cas d'apocalypse|On le laisse derrière
 Existe vraiment|N'existe pas
-Vérité|Légende
 Science|Magie
 Naturel|Bizarre
 Normal chez nous|Bizarre à l'étranger
 Très français|Pas français du tout
 Cliché sur les Français|Totalement vrai
 Truc de Parisien|Truc de campagne
-Truc du Nord|Truc du Sud
 Truc de lundi|Truc de samedi
-Été|Hiver
-Matin|Soir
 Truc de Noël|Rien à voir avec Noël
 Bon réveillon|Réveillon raté
 Activité de pluie|Activité de grand soleil
-Triste|Joyeux
 Détendu|Au bout du rouleau
 Énervant|Attendrissant
 Un peu agaçant|Donne envie de hurler
@@ -183,7 +174,6 @@ On le fait sans réfléchir|On hésite pendant des mois
 Se décide en dix secondes|Se décide en dix ans
 Ça s'apprend vite|Ça prend toute une vie
 Perte de temps|Temps bien utilisé
-Trop court|Trop long
 Dure une seconde|Dure une éternité
 On n'en parle jamais|On en a trop entendu parler
 Surcoté|Sous-coté
@@ -191,7 +181,6 @@ Sujet qui rassemble|Sujet qui fâche
 Débat de cinq minutes|Débat jusqu'au bout de la nuit
 Bon conseil|Très mauvais conseil
 *Conseil de maman|Conseil de copain bourré
-Ça se fait à deux|Ça se fait seul
 Mieux seul|Mieux à plusieurs
 Mieux en vrai|Mieux en photo
 Meilleur dans les souvenirs|Meilleur en vrai
@@ -209,9 +198,7 @@ Nom de yaourt|Nom de voiture
 Nom de médicament|Nom de planète
 Petit nom mignon|Petit nom insupportable
 Ça tient dans la poche|Ça ne passe pas la porte
-Plus petit qu'un grille-pain|Plus gros qu'un camion
 Rentre dans un micro-ondes|Mauvaise idée dans un micro-ondes
-Flotte|Coule à pic
 Survit à la machine à laver|Meurt à la machine à laver
 Se casse au premier choc|Sera là après nous
 Moins fort qu'un canard|Plus fort qu'un canard
@@ -230,6 +217,56 @@ Innocent|Coupable
 Ange|Démon
 Légal|Illégal
 Petite infraction|Direct en prison
+Mensonge d'enfant|Mensonge de ministre
+Ça énerve Maman|Ça fait rire Maman
+Papa l'a déjà fait|Papa ne le fera jamais
+Convive idéal|Vide le frigo
+Se croit drôle|Est vraiment drôle
+Toujours à l'heure|On l'attend encore
+Parle peu|Ne respire pas entre les phrases
+Commande un pays|Ne commande même pas son chien
+Ne ferait pas de mal à une mouche|Fait peur aux mouches
+Compagnon de voyage parfait|Abandonné à la première aire
+Bon gardien|Ouvre la porte au voleur
+Plat de cantine|Plat de roi
+Plat qui cale|Encore faim dix minutes après
+Ça se mange sans faim|Il faut vraiment avoir faim
+Bon parfum de glace|Parfum interdit par la loi
+Ingrédient secret|Ingrédient à dénoncer
+Ça sent chez Mamie|Ça sent le vestiaire
+Bonne cachette|Trouvé en deux secondes
+Bon endroit pour une sieste|Mauvais endroit pour une sieste
+Bon métier pour un chat|Mauvais métier pour un chat
+Utile contre un ours|L'ours rigole
+Arme redoutable|Arme ridicule
+Œuvre d'art|Accident domestique
+Digne d'un musée|Digne d'une poubelle
+Meuble pratique|Piège à orteils
+Se répare avec du scotch|Ne se répare pas
+On sait le faire en naissant|Il faut une notice de 40 pages
+Un robot le ferait mieux|Un robot n'y comprendrait rien
+Tache qui part|Tache pour toujours
+Bruit normal la nuit|On allume toutes les lumières
+Rêve banal|On en parle au petit déjeuner
+Ça rassure|Ça inquiète
+Ça console|Ça achève
+Rend plus intelligent|Rend plus bête
+Arrive au bon moment|Arrive au pire moment
+Bonne surprise|Mauvaise surprise
+On applaudit|On siffle
+On chuchote|On hurle
+Caprice de bébé|Caprice de star
+Collection normale|Collection inquiétante
+Cadeau pour un extraterrestre|Incident diplomatique
+On l'emporte sur la Lune|On l'oublie exprès
+Bon déguisement|Personne ne devine ce que c'est
+Dessin animé pour petits|Dessin animé pour grands
+Prénom de gentil|Prénom de méchant
+Prénom de pirate|Prénom de poney
+Nom de fromage|Nom de maladie
+Truc de jeunes amoureux|Truc de vieux couple
+Ça se fait en chaussettes|Ça se fait en talons
+Souvenir de vacances à garder|À oublier dans l'avion
 *Pas sexy|Très sexy
 *Tue l'amour|Rallume la flamme
 *Rendez-vous raté|Rendez-vous parfait
@@ -289,4 +326,11 @@ Petite infraction|Direct en prison
 *Bonne nouvelle|« Il faut qu'on parle »
 *Belle-mère adorable|Belle-mère de film d'horreur
 *Enfant adorable|Meilleure des contraceptions
+*Ça se raconte à sa mère|Ça se raconte à son avocat
+*Message à 14 h|Message à 2 h du matin
+*Voisins contents|Voisins au courant
+*Photo de famille|Photo à supprimer
+*Ami pour la vie|Ami pour une soirée
+*On l'excuse, c'est l'alcool|Aucune excuse
+*Avoué au premier verre|Avoué au fond de la bouteille
 `.trim().split("\n").map((l) => l.trim()).filter(Boolean);
