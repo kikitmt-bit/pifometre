@@ -29,7 +29,7 @@ function agir(a) {
   sauve(); affiche();
 }
 function gesteEcran(a) { // reçu du deuxième écran : on ignore ce qui arrive en retard
-  if (a.m !== `${st.manche}${st.phase}` || !["nez", "valide", "corrige", "pari", "suite"].includes(a.t)) return;
+  if (a.m !== `${st.manche}${st.phase}` || !["nez", "valide", "corrige", "pari", "sanspari", "suite"].includes(a.t)) return;
   if (a.t === "nez") { if (roue.occupe) return; if (joue(st, a)) { roue.suis(st.nez); garde ||= setTimeout(sauve, 400); tel.publie(); } } else { if (a.t === "valide") joue(st, { t: "nez", v: a.nez }); agir(a); }
 }
 
@@ -55,12 +55,12 @@ function barre(score) {
 
 const VUES = {
   accueil: () => ({ scene: 1, haut: `<h1 class="logo">Chouïa</h1><p class="petit">Un chouïa à gauche ? Non, à droite.</p>`,
-    bas: `<p class="petit"><b>Un seul téléphone pour tout le monde.</b> On se le passe.</p><div class="duo">${bouton("mode", "Jouer en équipes", "", "equipes")}${bouton("mode", "Jouer tous ensemble", "second", "ensemble")}</div><p class="liens"><button class="lien" data-fait="regles">${ic("aide")}Règles</button><button class="lien" data-fait="lien">${ic("tele")}${tel?.la ? "Télé reliée" : "Télé<small>facultatif</small>"}</button><button class="lien" data-fait="son" aria-label="Son">${puceSon()}</button><a class="lien" href="https://kikitmt-bit.github.io/">${ic("jeux")}Nos jeux</a></p>` }),
+    bas: `<p class="petit"><b>Un seul téléphone pour tout le monde.</b> On se le passe.</p><div class="duo">${bouton("mode", "En équipes<small>à partir de 4</small>", "", "equipes")}${bouton("mode", "Tous ensemble<small>dès 2 joueurs</small>", "second", "ensemble")}</div><p class="liens"><button class="lien" data-fait="regles">${ic("aide")}Règles</button><button class="lien" data-fait="lien">${ic("tele")}${tel?.la ? "Télé reliée" : "Télé<small>facultatif</small>"}</button><button class="lien" data-fait="son" aria-label="Son">${puceSon()}</button><a class="lien" href="https://kikitmt-bit.github.io/">${ic("jeux")}Nos jeux</a></p>` }),
   equipes: () => {
     const eq = st.mode === "equipes", tous = st.noms.flat(), puce = (n) => `<span class="nom"><button data-fait="${eq ? "bascule" : ""}" data-v="${h(n)}">${h(n)}</button><button data-fait="enleve" data-v="${h(n)}" aria-label="Enlever ${h(n)}">×</button></span>`, noms = (l) => `<div class="noms">${l.map(puce).join("") || `<p class="petit">Prénoms facultatifs.</p>`}</div>`;
     return { haut: `<div class="or duel"><b class="rouleau" aria-hidden="true">鼻</b>${poupee(id(0), 0)}${poupee(id(1), 1)}${telop(eq ? "本日の対局" : "本日の皆様", "v")}${chaine}</div>
       ${eq ? `<div class="cols">${[0, 1].map((e) => `<div class="e${e}"><h2>${nomEq(e)}</h2><p>${equipe(st, e).mot}</p>${noms(st.noms[e])}</div>`).join("")}</div>` : `<div class="cols une"><div class="e0"><h2>Toute la cuisine</h2><p>${nomEq(0)} et ${nomEq(1).replace("Les", "les")} ont accepté de s'entendre.</p>${noms(tous)}</div></div>`}
-      <div class="marge"><form class="rang" data-envoi="ajoute"><input id="in-nom" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Ajouter un prénom" aria-label="Ajouter un prénom"><button class="btn second">Ajouter</button></form>
+      <div class="marge">${eq && (tous.length === 2 || tous.length === 3) ? `<div class="avis"><p><b>À ${tous.length === 2 ? "deux" : "trois"}, mieux vaut jouer tous ensemble :</b> chacun donne un indice à son tour, pour un seul score.</p>${bouton("mode", "Jouer tous ensemble", "second", "ensemble")}</div>` : ""}<form class="rang" data-envoi="ajoute"><input id="in-nom" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Ajouter un prénom" aria-label="Ajouter un prénom"><button class="btn second">Ajouter</button></form>
       ${eq && tous.length > 1 ? `${bouton("melange", "Tirer les prénoms au sort", "second")}<p class="petit">Touchez un prénom pour le changer d'équipe.</p>` : `<p class="petit">Avec les prénoms, le jeu sait qui demander au téléphone.</p>`}
       ${eq ? `<div class="choix" role="group" aria-label="Partie en">${[10, 15, 20].map((n) => `<button data-fait="but" data-v="${n}" aria-pressed="${st.but === n}">${n} points</button>`).join("")}</div>` : ""}
       <label class="coche"><input type="checkbox" id="in-enfants" ${st.enfants ? "checked" : ""}>Avec des enfants : sans les thèmes piquants</label></div>`,
@@ -73,12 +73,12 @@ const VUES = {
   cible: () => (ECRAN ? { scene: 1, haut: theme(st.theme) + attente("Le médium cherche son indice."), bas: `<p class="petit">Ne regardez pas son téléphone. Il le saurait.</p>` } : { scene: 1, haut: theme(st.theme),
     bas: `<button class="btn" id="voir">Gardez le doigt ici pour voir la cible</button><form class="rang" data-envoi="indice" id="f-indice" hidden><input id="in-indice" maxlength="50" autocomplete="off" enterkeyhint="done" placeholder="Votre indice" aria-label="Votre indice, facultatif"><button class="btn">C'est dit</button></form><p class="petit" id="aide">Trouvez une chose qui tombe pile à cet endroit.</p>` }),
   vise: () => ({ scene: 1, haut: theme(st.theme) + declare(), bas: bouton("valide", "Nous le sentons bien") }),
-  pari: () => { const e = 1 - st.tour; return { scene: 1, haut: theme(st.theme) + declare(), bas: `<p class="grandpetit">Point bonus pour ${nomEq(e).replace("Les", "les")}</p><p class="petit" id="aide-pari">Où se cache la cible, par rapport au nez ?</p><div class="duo"><button class="btn pari g" data-fait="pari" data-v="-1" ${st.nez === 0 ? "disabled" : ""}>Plus à gauche</button><button class="btn pari d" data-fait="pari" data-v="1" ${st.nez === 100 ? "disabled" : ""}>Plus à droite</button></div><p class="liens"><button class="lien" data-fait="corrige">Retoucher la roue</button></p>` }; },
+  pari: () => { const e = 1 - st.tour; return { scene: 1, haut: theme(st.theme) + declare(), bas: `<p class="grandpetit">Point bonus pour ${nomEq(e).replace("Les", "les")}</p><p class="petit" id="aide-pari">Où se cache la cible, par rapport au nez ?</p><div class="duo"><button class="btn pari g" data-fait="pari" data-v="-1" ${st.nez === 0 ? "disabled" : ""}>Plus à gauche</button><button class="btn pari d" data-fait="pari" data-v="1" ${st.nez === 100 ? "disabled" : ""}>Plus à droite</button></div><p class="liens"><button class="lien" data-fait="corrige">Retoucher la roue</button><button class="lien" data-fait="sanspari">Nous ne sommes que deux</button></p>` }; },
   revele: () => { const r = st.res, eq = st.tour, autre = 1 - eq;
     if (!fini) return { scene: 1, haut: theme(st.theme) + declare(), bas: `<h2 class="centre">Le résultat arrive.</h2>` };
     const p = st.mode === "ensemble" && r.pts >= 3 && r.bonus ? r.pts + 1 : r.pts, titre = r.ecart > 65 ? "Pas dans la même cuisine." : TITRES[p];
     const gains = st.mode === "ensemble" ? `<span class="gain ${r.pts ? "e0" : "nul"}"><b>+${r.pts}</b></span>${r.bonus ? `<span class="gain e1">Un thème de plus</span>` : ""}`
-      : `<span class="gain ${r.pts ? "e" + eq : "nul"}">${nomEq(eq)} <b>+${r.pts}</b></span><span class="gain ${r.pari ? "e" + autre : "nul"}">${r.pari ? `Bonus ${court(autre)} <b>+1</b>` : r.pts >= 4 ? "Plein centre, pas de bonus" : "Bonus raté"}</span>`;
+      : `<span class="gain ${r.pts ? "e" + eq : "nul"}">${nomEq(eq)} <b>+${r.pts}</b></span>${st.pari ? `<span class="gain ${r.pari ? "e" + autre : "nul"}">${r.pari ? `Bonus ${court(autre)} <b>+1</b>` : r.pts >= 4 ? "Plein centre, pas de bonus" : "Bonus raté"}</span>` : ""}`;
     const suite = r.fin ? "Écouter le verdict" : st.mode === "ensemble" ? "Thème suivant" : r.rejoue ? `${nomEq(eq)} rejouent` : `Au tour ${equipe(st, autre).de}`;
     return { scene: 1, haut: theme(st.theme) + declare(), bas: `<h2 class="centre res">${titre}</h2><p class="petit" id="cible-nez">Cible à ${virgule(st.cible)}, nez à ${virgule(st.nez)}${r.rejoue ? ". Toujours derrière : on rejoue." : r.egalite ? ". Égalité : un tour de plus chacun." : ""}</p><div class="gains">${gains}</div>${bouton("suite", suite, "suite")}` }; },
   // le journal s'invite entre deux tours
@@ -106,7 +106,7 @@ function regles(k) {
   const pages = [
     ["Deux extrêmes, une cible", bande("Pas grave", "Très grave") + cadran({ cible: 1, nez: 62 }), `<b>Le médium</b> prend le téléphone, choisit un thème, et regarde en secret où se cache <b>la cible</b> entre les deux extrêmes.`],
     ["Un seul indice", bande("Pas grave", "Très grave") + `<div class="dire"><p class="bulle">Mettre des glaçons dans le vin</p>${buste("glacon")}</div>`, `Il dit <b>une chose</b> qui, pour lui, tombe pile à cet endroit. Ensuite, il se tait et ne fait plus de tête.<br><small>Une idée courte, sans chiffre et sans les mots du thème. Les noms de la famille marchent très bien.</small>`],
-    ["Un chouïa à gauche ?", cadran({ nez: -24 }), `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre.`],
+    ["Un chouïa à gauche ?", cadran({ nez: -24 }), `Son équipe discute, puis pose <b>le nez</b> là où elle pense que se cache la cible.<br><b>Point bonus</b> : l'autre équipe devine si la cible est plus à gauche ou plus à droite. Elle n'a rien à perdre. À deux joueurs, il n'y en a pas : tout le monde est déjà occupé.`],
     ["Les points", cadran({ cible: 1, nez: -8 }), `<table><tr><td>Écart de 0,1 ou moins</td><td>5</td></tr><tr><td>Jusqu'à 0,3 : plein centre</td><td>4</td></tr><tr><td>Jusqu'à 0,8</td><td>3</td></tr><tr><td>Jusqu'à 1,3</td><td>2</td></tr><tr><td>Bonus de l'autre équipe</td><td>1</td></tr></table>`],
   ];
   k = Math.max(0, Math.min(pages.length - 1, k)); const [t, d, x] = pages[k], bout = k === pages.length - 1, D = $("regles");
@@ -167,7 +167,7 @@ const FAIT = {
   son: (_, b) => { regleSon(!sonActif()); if (b.classList.contains("lien")) b.innerHTML = puceSon(); else b.textContent = sonActif() ? "Couper le son" : "Remettre le son"; }, coupe: () => { tel.coupe(); $("lien").close(); },
   menu: () => { $("menu").innerHTML = `<h2>Pause</h2>${bouton("ferme", "Continuer")}${bouton("regles", "Comment on joue ?", "second")}${bouton("lien", tel.la ? "Deuxième écran connecté" : "Connecter un deuxième écran", "second")}${bouton("son", sonActif() ? "Couper le son" : "Remettre le son", "second")}${["passe", "revele"].includes(st.phase) ? "" : bouton("refaire", "Refaire ce tour avec une autre cible", "second")}${bouton("accueil", "Quitter la partie", "second")}`; $("menu").showModal(); },
 };
-for (const t of ["convoque", "melange", "medium", "saute", "autres", "valide", "corrige", "suite"]) FAIT[t] = () => agir({ t });
+for (const t of ["convoque", "melange", "medium", "saute", "autres", "valide", "corrige", "sanspari", "suite"]) FAIT[t] = () => agir({ t });
 for (const t of ["refaire", "accueil"]) FAIT[t] = () => { $("menu").close(); agir({ t }); };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-fait]"); if (!b || b.disabled) { if (e.target.tagName === "DIALOG") e.target.close(); return; } const f = FAIT[b.dataset.fait]; if (f) { if (b.dataset.fait === "valide") { S.tambour(); } else if (b.dataset.fait !== "lance") S.touche(); f(b.dataset.v, b); } });
 document.addEventListener("change", (e) => { if (e.target.id === "in-enfants") agir({ t: "option", enfants: e.target.checked }); });

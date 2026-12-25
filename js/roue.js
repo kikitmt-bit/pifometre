@@ -24,7 +24,7 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
   const img = {}; let pret = false, recu = 0; const noms = ["socle", "eventail", "cliquet", ...PLAN.lum.flatMap((_, i) => [`tete${i}`, `yeux${i}`, `bouche${i}`])];
   function charge() {
     recu = 0; Promise.all(noms.map((n) => image(n).then(async (i) => { try { await i.decode?.(); } catch {} img[n] = i; $("attente").lastElementChild.textContent = `Les participants s'installent. ${Math.round((++recu / noms.length) * 100)} %`; })))
-      .then(() => { fabriqueOmbre(); pret = true; taille(); peinsCible(); $("attente").classList.add("fini"); setTimeout(() => $("attente").hidden = true, 800); })
+      .then(() => { fabriqueOmbre(); teint(); pret = true; taille(); peinsCible(); $("attente").classList.add("fini"); setTimeout(() => $("attente").hidden = true, 800); })
       .catch(() => { $("attente").lastElementChild.innerHTML = `Un participant manque à l'appel. <button class="lien" type="button">Le rappeler</button>`; $("attente").querySelector("button").onclick = charge; });
   }
 
@@ -33,16 +33,22 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
   function cache(d, f, w = null) { // w : deux volets de largeur w, ouverts par le milieu
     const k = `${d.toFixed(1)}|${f.toFixed(1)}|${w === null ? "" : w.toFixed(1)}|${cible}|${fini ? a.toFixed(1) : ""}`; D0 = d; D1 = f; D2 = w; if (k === vuCache || !pret) return; vuCache = k; peinsCible();
   }
+  // Les éventails de couleur sont teints une fois, point par point. Le mélange « multiply » en direct perdait le rouge sur certains téléphones.
+  const teints = {};
+  function teint() {
+    const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true }), H = F / 2 + 20; c.width = F; c.height = H; x.drawImage(img.eventail, 0, 0, F, F);
+    for (const [, , , coul] of ZONES) { if (teints[coul]) continue; const p = x.getImageData(0, 0, F, H), d = p.data, m = [1, 3, 5].map((i) => parseInt(coul.slice(i, i + 2), 16) / 255); for (let i = 0; i < d.length; i += 4) { d[i] *= m[0]; d[i + 1] *= m[1]; d[i + 2] *= m[2]; } const t = document.createElement("canvas"); t.width = F; t.height = H; t.getContext("2d").putImageData(p, 0, 0); teints[coul] = t; }
+  }
   const secteur = (d, f, r = ri, R = ro) => { cc.beginPath(); cc.arc(0, 0, R, (d - 90) * RAD, (f - 90) * RAD); cc.arc(0, 0, r, (f - 90) * RAD, (d - 90) * RAD, true); cc.closePath(); };
   function peinsCible() {
     const q = dc.width / F; cc.setTransform(1, 0, 0, 1, 0, 0); cc.clearRect(0, 0, dc.width, dc.height); if (cible === null) return;
     const vus = D2 !== null ? [[-90 + D2, 90 - D2]] : D0 === D1 ? [[-90, 90]] : [[-90, D0], [D1, 90]];
     for (let [d, f] of vus) {
       if (f - d < 0.2) continue; cc.save(); cc.setTransform(q, 0, 0, q, M * q, M * q); secteur(d <= -90 ? -91 : d, f >= 90 ? 91 : f, ri - 12, ro + 8); cc.clip();
-      cc.drawImage(img.eventail, -M, -M, F, F); cc.globalCompositeOperation = "multiply";
-      for (const [x, y, , c] of ZONES) { const g = Math.max(-90, ang(cible + x)), h = Math.min(90, ang(cible + y)); if (h > g) { secteur(g, h); cc.fillStyle = c; cc.fill(); } }
-      cc.globalCompositeOperation = "source-over"; cc.lineWidth = 3; cc.strokeStyle = "#1D1712";
-      for (const [x, y, n] of ZONES) { const g = Math.max(-90, ang(cible + x)), h = Math.min(90, ang(cible + y)); if (h <= g) continue; secteur(g, h, ri + 3, ro - 5); cc.stroke(); if (h - g < 5) continue; const m = ((g + h) / 2) * RAD; cc.save(); cc.translate(Math.sin(m) * 344, -Math.cos(m) * 344); cc.rotate(m); cc.fillStyle = n === 4 ? "#FFF6E2" : "#1D1712"; cc.font = `800 ${n === 4 ? 62 : 46}px "Shippori Mincho B1",Georgia,serif`; cc.textAlign = "center"; cc.textBaseline = "middle"; cc.fillText(n, 0, 2); cc.restore(); }
+      cc.drawImage(img.eventail, -M, -M, F, F);
+      for (const [x, y, , c] of ZONES) { const g = Math.max(-90, ang(cible + x)), h = Math.min(90, ang(cible + y)); if (h > g) { cc.save(); secteur(g, h); cc.clip(); cc.drawImage(teints[c], -M, -M); cc.restore(); } }
+      cc.lineWidth = 3; cc.strokeStyle = "#1D1712"; cc.lineJoin = "round";
+      for (const [x, y, n] of ZONES) { const g = Math.max(-90, ang(cible + x)), h = Math.min(90, ang(cible + y)); if (h <= g) continue; secteur(g, h, ri + 3, ro - 5); cc.stroke(); if (h - g < 5) continue; const m = ((g + h) / 2) * RAD; cc.save(); cc.translate(Math.sin(m) * 344, -Math.cos(m) * 344); cc.rotate(m); cc.fillStyle = n === 4 ? "#FFF6E2" : "#1D1712"; cc.font = `800 ${n === 4 ? 62 : 46}px "Shippori Mincho B1",Georgia,serif`; cc.textAlign = "center"; cc.textBaseline = "middle"; if (n === 4) { cc.lineWidth = 9; cc.strokeStyle = "#4A0F0A"; cc.strokeText(n, 0, 2); cc.lineWidth = 3; cc.strokeStyle = "#1D1712"; } cc.fillText(n, 0, 2); cc.restore(); }
       cc.restore();
     }
     cc.setTransform(q, 0, 0, q, M * q, M * q); cc.strokeStyle = "#3A2012"; cc.lineWidth = 7; cc.lineCap = "round";
@@ -100,7 +106,7 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
   }
   const mets = (im, sx, l, h, x, y, al) => { if (al <= 0.004) return; cx.globalAlpha = Math.min(1, al); cx.drawImage(im, sx + 3, 3, l - 6, h - 6, x + 3, y + 3, l - 6, h - 6); }; // sans le bord, qui se verrait
   function peins() {
-    const [tx, ty, l, h] = PLAN.tete, x0 = tx - M, y0 = ty - M, q = toile.width / F, coupe = 118, B = 13, L = borne(lon, 0.08, 1.15);
+    const [tx, ty, l, h] = PLAN.tete, x0 = tx - M, y0 = ty - M, q = toile.width / F, coupe = 118, L = borne(lon, 0.08, 1.15);
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.clearRect(0, 0, toile.width, toile.height); cx.imageSmoothingQuality = "medium";
     const place = (dx = 0, dy = 0) => { cx.setTransform(q, 0, 0, q, (M + dx) * q, (M + dy) * q); cx.rotate(vu * RAD); };
     place(13, 20); cx.globalAlpha = 0.62; if (L > 0.6) cx.drawImage(ombre, x0 - 40, y0 - 40, l + 80, h + 80); else cx.drawImage(ombre, 0, 78, ombre.width, ombre.height - 78, x0 - 40, y0 + 116, l + 80, h - 76);
@@ -108,8 +114,11 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
     place();
     for (const [k, al] of deux) {
       if (al <= 0.004) continue; const t = img[`tete${k}`]; cx.globalAlpha = al; cx.drawImage(t, 0, coupe, l, h - coupe, x0, y0 + coupe, l, h - coupe);
-      const fl = Math.sin(borne(bout - vu, -22, 22) * RAD) * 470, e = coupe / B, E = e * L, haut = y0 + coupe * (1 - L); // le nez plie et rentre : on décale des tranches
-      for (let b = 0; b < B; b++) { const z = 1 - (b + 0.5) / B, j = b < B - 1 ? 0.8 : 0; cx.drawImage(t, 200, b * e, 140, e + j, x0 + 200 + fl * z * z * 0.6, haut + b * E, 140, E + j); }
+      const pli = borne(bout - vu, -22, 22) * 4.6 * RAD, B = Math.max(1, Math.ceil(Math.abs(pli) / RAD / 2)), e = coupe / B, E = e * L, H = coupe * L; // le nez plie en arc de cercle, et rentre : de fines tranches, chacune un peu plus tournée
+      for (let b = 0; b < B; b++) { // de la base vers le bout
+        const s = b / B, p = pli * (s + 0.5 / B), j = b ? 1.5 : 0; cx.save(); cx.translate(x0 + 270 + (pli ? ((1 - Math.cos(pli * s)) / pli) * H : 0), y0 + coupe - (pli ? (Math.sin(pli * s) / pli) * H : 0)); cx.rotate(p);
+        cx.drawImage(t, 200, coupe - (b + 1) * e, 140, e + j, -70, -E, 140, E + j * L); cx.restore();
+      }
     }
     const [yx, yy, yl, yh] = PLAN.yeux, [bx, by, bl, bh] = PLAN.bouche, suite = T0.toi ? [4, 3, 1, 2] : [-1, 0, 1, 2], n = Math.min(2, Math.floor(T0.p)), r = T0.p - n; // -1 : déjà sur l'image
     for (const [k, al] of deux) { if (al <= 0.004) continue; const y = img[`yeux${k}`]; if (suite[n] >= 0) mets(y, suite[n] * yl, yl, yh, x0 + yx, y0 + yy, al); if (r > 0.01) mets(y, suite[n + 1] * yl, yl, yh, x0 + yx, y0 + yy, r * al); }
@@ -135,7 +144,7 @@ export function creerRoue(racine, { surNez = () => {} } = {}) {
   function remet() { cible = null; vuCache = ""; fini = null; cache(-90, 90); if (pret) peinsCible(); sag = 0; lonC = 1; balaie = null; ouvre = ouvreC = 0; choc = 0; ditFin = 0; tient = false; rond.classList.remove("tient"); vie(); }
 
   // --- en route
-  function taille() { const r = rond.getBoundingClientRect(), t = Math.min(F, Math.round(r.width * Math.min(devicePixelRatio || 1, 2.4))); if (t > 0 && toile.width !== t) { toile.width = toile.height = dc.width = dc.height = t; vuCache = ""; if (pret) peinsCible(); } }
+  function taille() { const r = rond.getBoundingClientRect(), t = Math.min(F, Math.round(r.width * Math.min(devicePixelRatio || 1, 2.4))); if (t > toile.width || !taille.faite) { taille.faite = t > 0; toile.width = toile.height = dc.width = dc.height = t; vuCache = ""; if (pret) { peinsCible(); peins(); } } } // elle ne fait que grandir : la rétrécir effaçait tout, au moment même du résultat
   let hier = 0, reste = 0;
   function boucle(T) {
     if (!vivant) return; const dt = Math.min(0.05, Math.max(0, (T - hier) / 1000)); hier = T; reste += dt; requestAnimationFrame(boucle); if (fete) { reste = 0; return; }

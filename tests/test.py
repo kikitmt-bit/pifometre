@@ -1,11 +1,11 @@
 """Teste tout dans Chrome, sans toucher à Firebase. Captures dans tests/captures/.
 Usage : python tests/test.py            (tout, trois à la fois)
-        python tests/test.py duo        (une seule partie : moteur, equipes, ensemble, duo, tailles, tailles2)"""
+        python tests/test.py duo        (une seule partie : moteur, equipes, deux, ensemble, duo, tailles, tailles2)"""
 import functools, http.server, math, os, subprocess, sys, threading, time
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "tests" / "captures"; OUT.mkdir(exist_ok=True)
-PARTS = ["equipes", "duo", "ensemble", "tailles", "tailles2", "moteur"]
+PARTS = ["equipes", "deux", "duo", "ensemble", "tailles", "tailles2", "moteur"]
 if len(sys.argv) != 2:
     from concurrent.futures import ThreadPoolExecutor
     def one(n): r = subprocess.run([sys.executable, __file__, n], capture_output=True, encoding="utf-8", errors="replace"); return n, r.stdout + r.stderr, r.returncode
@@ -29,7 +29,7 @@ MOTEUR = r"""async () => {
   const M = await import('./js/moteur.js'), { THEMES } = await import('./js/themes.js'), bad = [], ok = (c, m) => { if (!c && bad.length < 12) bad.push(m); };
   ok(new Set(THEMES).size === THEMES.length, 'thème en double'); for (const t of THEMES) { const p = t.replace(/^\*/, '').split('|'); ok(p.length === 2 && p.every((x) => x.trim() && x.length <= 34), 'thème mal écrit : ' + t); }
   ok([0,1,2,3,4,8,9,13,14].map(M.points).join() === '5,5,4,4,3,3,2,2,0', 'barème');
-  const stat = { manches: 0, parties: 0, revanche: 0, egalite: 0, rejoue: 0, coop: 0, gagne: 0, p0: 0, flash: 0 }; let longue = 0;
+  const stat = { manches: 0, parties: 0, revanche: 0, egalite: 0, rejoue: 0, coop: 0, gagne: 0, p0: 0, flash: 0, sans: 0 }; let longue = 0;
   for (let n = 0; n < 2500; n++) {
     const st = M.neuf(), vus = new Set(), go = (a) => M.joue(st, a, { vus }), coop = n % 4 === 0;
     ok(go({ t: 'mode', v: coop ? 'ensemble' : 'equipes' }), 'mode'); for (let i = 0; i < n % 7; i++) go({ t: 'ajoute', n: 'P' + i }); ok(!go({ t: 'ajoute', n: ' p0 ' }) || !(n % 7), 'doublon de prénom'); if (n % 3) go({ t: 'melange' }); { const d = [...st.duo]; ok(go({ t: 'convoque' }) && st.duo[0] !== st.duo[1] && !st.duo.some((i) => d.includes(i)) && st.duo.every((i) => M.EQUIPES[i]), 'équipes tirées au sort'); }
@@ -39,7 +39,7 @@ MOTEUR = r"""async () => {
       const tour = st.tour, sc = [...st.score]; ok(!('cible' in M.visible(st)), 'cible visible'); ok(!go({ t: 'suite' }) && !go({ t: 'valide' }), 'action hors tour'); ok(go({ t: 'medium' }), 'medium'); if (k % 5 === 0) { ok(go({ t: 'autres' }) && !go({ t: 'autres' }), 'autres thèmes'); }
       ok(st.choix.length === 2 && st.choix[0] !== st.choix[1], 'deux thèmes'); if (st.enfants) ok(st.choix.every((i) => !M.lire(i).piquant), 'piquant avec des enfants'); ok(!('choix' in M.visible(st)), 'choix visible');
       go({ t: 'theme', i: st.choix[0] }); ok(!('cible' in M.visible(st)), 'cible visible 2'); go({ t: 'indice', v: 'x' }); go({ t: 'nez', v: Math.max(0, Math.min(100, Math.round(st.cible + (Math.random() - .5) * habile * 2))) }); go({ t: 'valide' });
-      if (!coop) { ok(st.phase === 'pari', 'pari'); go({ t: 'pari', v: Math.random() < .5 ? -1 : 1 }); }
+      if (!coop) { const seul = st.noms[st.tour].length === 1 && st.noms[1 - st.tour].length > 0; ok((st.phase === 'pari') === (!seul && !st.sansPari), 'pari demandé à tort : ' + JSON.stringify(st.noms)); if (seul || st.sansPari) { stat.sans++; ok(!st.res.pari, 'bonus sans pari'); } else if (Math.random() < .01) { ok(go({ t: 'sanspari' }) && st.phase === 'revele' && st.sansPari, 'nous ne sommes que deux'); } else go({ t: 'pari', v: Math.random() < .5 ? -1 : 1 }); } else ok(st.phase === 'revele', 'pari tous ensemble');
       ok(st.phase === 'revele' && st.res.ecart === Math.abs(st.cible - st.nez), 'révélé'); const r = st.res; stat.manches++;
       if (!coop) { ok(st.score[tour] === sc[tour] + r.pts && st.score[1 - tour] === sc[1 - tour] + r.pari, 'compte'); ok(!(r.pts >= 4 && r.pari), 'pari malgré plein centre'); if (r.rejoue) { stat.rejoue++; ok(st.score[tour] < st.score[1 - tour], 'rejoue devant'); } if (r.egalite) stat.egalite++; }
       go({ t: 'suite' }); if (!coop && st.phase !== 'fin') ok((st.tour === tour) === !!r.rejoue, 'tour suivant');
@@ -110,6 +110,12 @@ with sync_playwright() as p:
             medium(g, "Le chien" if k % 2 else ""); c = st(g)["cible"]; e = [0, 7, 30, 12, 2, 7, 7, 7, 7, 7][k]; vise = c - e if c > 50 else c + e; tourne(g, vise); k == 0 and cap(g, "e-vise"); fait(g, "valide"); suite(g); g.wait_for_timeout(200); k == 0 and cap(g, "e-resultat"); fait(g, "suite"); k += 1; assert k < 12
             if k == 1: g.emulate_media(reduced_motion="reduce"); g.reload(); g.wait_for_function("window.__pif")
         s = st(g); g.wait_for_timeout(300); cap(g, "e-fin"); print("thèmes joués", k, "points", s["score"][0]); assert k == 9 and s["score"][0] == 4 + 3 + 0 + 2 + 3 + 3 * 4, s["score"]
+
+    if PART == "deux":  # à deux, personne ne peut parier
+        g = page(tel()); fait(g, "mode", "equipes"); [(g.fill("#in-nom", n), g.keyboard.press("Enter")) for n in ("Léa", "Tom")]; assert g.is_visible(".avis"); g.wait_for_timeout(300); cap(g, "x-avis"); fait(g, "lance")
+        for k in range(2): medium(g, "Le chien"); tourne(g, min(100, st(g)["cible"] + 6)); fait(g, "valide"); attends(g, "revele"); suite(g); assert "onus" not in g.inner_text("#bas"), g.inner_text("#bas"); g.wait_for_timeout(300); k or cap(g, "x-resultat"); fait(g, "suite")
+        g = page(tel(320, 568)); g.emulate_media(reduced_motion="reduce"); fait(g, "mode", "equipes"); fait(g, "lance"); medium(g, ""); fait(g, "valide"); attends(g, "pari"); g.wait_for_timeout(300); cap(g, "x-pari"); fait(g, "sanspari"); attends(g, "revele"); suite(g); fait(g, "suite"); medium(g, ""); fait(g, "valide"); attends(g, "revele"); print("sans prénoms : demandé une seule fois")
+        fait(g, "menu"); fait(g, "accueil"); fait(g, "mode", "equipes"); [(g.fill("#in-nom", n), g.keyboard.press("Enter")) for n in ("Léa", "Tom")]; g.click(".avis button"); s = st(g); assert s["mode"] == "ensemble" and sum(s["noms"], []) == ["Léa", "Tom"], s; print("passage à « tous ensemble », prénoms gardés")
 
     if PART == "duo":  # le téléphone et une télé, reliés par le réseau de test
         c = b.new_context(viewport={"width": 412, "height": 780}); tv = page(c, "?ecran&local=tele", "tele"); tv.set_viewport_size({"width": 1280, "height": 720}); tv.wait_for_selector(".code"); code = tv.inner_text(".code"); tv.wait_for_timeout(500); cap(tv, "d1-code")
