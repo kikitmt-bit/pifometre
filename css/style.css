@@ -68,7 +68,7 @@ button.theme{padding:0;border:2px solid var(--encre);border-radius:3px;overflow:
 #app.passe #bas{background:var(--papier)}
 
 /* la composition des équipes */
-.cols{display:grid;grid-template-columns:1fr 1fr}.cols.une{grid-template-columns:1fr}.cols>div{padding:9px 14px 10px;border-top:6px solid var(--e0)}.cols>.e1{border-top-color:var(--e1);border-left:1px solid #1D171255}.cols h2{font-size:clamp(20px,5.8vw,25px)}.cols>div>p{font-size:15.5px;line-height:1.3;margin:3px 0 8px}.cols .petit{text-align:left}
+.cols{display:grid;grid-template-columns:1fr 1fr}.cols.une{grid-template-columns:1fr}.cols>div{padding:9px 14px 10px;border-top:6px solid var(--e0)}.cols>.e1{border-top-color:var(--e1);border-left:1px solid #1D171255}.cols h2{font-size:clamp(17px,5.6vw,25px)}.cols>div>p{font-size:15.5px;line-height:1.3;margin:3px 0 8px}.cols .petit{text-align:left}
 .noms{display:flex;flex-wrap:wrap;gap:6px}.nom{display:inline-flex;align-items:center;border:2px solid var(--encre);border-radius:3px;font-weight:800}.nom button{min-height:42px;padding:0 2px 0 9px}.nom button+button{padding:0 9px 0 6px}
 input:not([type=checkbox]){width:100%;min-height:52px;padding:8px 13px;border-radius:3px;border:2px solid var(--encre);background:#FBF6E9;font-weight:800;user-select:text;-webkit-user-select:text}input::placeholder{color:#6d6152;opacity:1;font-weight:600}
 .rang{display:grid;grid-template-columns:1fr auto;gap:8px}
